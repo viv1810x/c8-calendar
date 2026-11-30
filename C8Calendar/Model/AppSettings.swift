@@ -26,6 +26,7 @@ final class AppSettings: ObservableObject {
     @Published var shadeWeekends: Bool { didSet { d.set(shadeWeekends, forKey: "shadeWeekends") } }
     @Published var showWeekNumbers: Bool { didSet { d.set(showWeekNumbers, forKey: "showWeekNumbers") } }
     @Published var showDayListInMonth: Bool { didSet { d.set(showDayListInMonth, forKey: "showDayListInMonth") } }
+    @Published var showDayListInWeek: Bool { didSet { d.set(showDayListInWeek, forKey: "showDayListInWeek") } }
     @Published var showEventTimesInMonth: Bool { didSet { d.set(showEventTimesInMonth, forKey: "showEventTimesInMonth") } }
     @Published var roundedCorners: Double { didSet { d.set(roundedCorners, forKey: "roundedCorners") } }
 
@@ -51,6 +52,7 @@ final class AppSettings: ObservableObject {
         shadeWeekends = d.object(forKey: "shadeWeekends") as? Bool ?? true
         showWeekNumbers = d.bool(forKey: "showWeekNumbers")
         showDayListInMonth = d.object(forKey: "showDayListInMonth") as? Bool ?? true
+        showDayListInWeek = d.object(forKey: "showDayListInWeek") as? Bool ?? true
         showEventTimesInMonth = d.bool(forKey: "showEventTimesInMonth")
         roundedCorners = d.object(forKey: "roundedCorners") as? Double ?? 5
         firstWeekday = d.object(forKey: "firstWeekday") as? Int ?? Calendar.current.firstWeekday

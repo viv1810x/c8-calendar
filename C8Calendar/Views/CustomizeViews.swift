@@ -35,6 +35,7 @@ struct AppearanceSettingsView: View {
                 Toggle("Show week numbers", isOn: $settings.showWeekNumbers)
                 Toggle("Show event times", isOn: $settings.showEventTimesInMonth)
                 Toggle("Show day's events below month (iPhone)", isOn: $settings.showDayListInMonth)
+                Toggle("Show day's events below week (iPhone)", isOn: $settings.showDayListInWeek)
             }
             Section { Button("Reset Appearance", role: .destructive) { settings.resetAppearance() } }
         }
