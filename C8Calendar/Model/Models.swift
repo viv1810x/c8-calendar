@@ -1,0 +1,124 @@
+import Foundation
+import SwiftData
+import SwiftUI
+
+enum AccountKind: String, Codable, CaseIterable, Identifiable {
+    case local, icloud, nextcloud, caldav
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .local: return "On My Device"
+        case .icloud: return "iCloud"
+        case .nextcloud: return "Nextcloud"
+        case .caldav: return "CalDAV Server"
+        }
+    }
+    var subtitle: String {
+        switch self {
+        case .local: return "Calendars stored only on this device"
+        case .icloud: return "Apple ID with an app-specific password"
+        case .nextcloud: return "Your own Nextcloud, e.g. on a home server"
+        case .caldav: return "Radicale, Baïkal, SOGo, Fastmail, Zimbra, company servers…"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .local: return "iphone"
+        case .icloud: return "icloud"
+        case .nextcloud: return "server.rack"
+        case .caldav: return "building.2"
+        }
+    }
+    var isRemote: Bool { self != .local }
+    var defaultURL: String {
+        switch self {
+        case .icloud: return "https://caldav.icloud.com/"
+        default: return ""
+        }
+    }
+}
+
+@Model
+final class Account {
+    var id: UUID = UUID()
+    var name: String = ""
+    var kindRaw: String = AccountKind.local.rawValue
+    var serverURL: String = ""
+    var username: String = ""
+    var allowSelfSigned: Bool = false
+    var lastSync: Date?
+    var lastError: String?
+    var createdAt: Date = Date()
+    @Relationship(deleteRule: .cascade, inverse: \CalendarSource.account) var calendars: [CalendarSource]? = []
+
+    init(name: String, kind: AccountKind, serverURL: String = "", username: String = "", allowSelfSigned: Bool = false) {
+        self.name = name; self.kindRaw = kind.rawValue; self.serverURL = serverURL
+        self.username = username; self.allowSelfSigned = allowSelfSigned
+    }
+
+    var kind: AccountKind { AccountKind(rawValue: kindRaw) ?? .local }
+    var sortedCalendars: [CalendarSource] { (calendars ?? []).sorted { ($0.sortOrder, $0.name) < ($1.sortOrder, $1.name) } }
+}
+
+@Model
+final class CalendarSource {
+    var id: UUID = UUID()
+    var name: String = ""
+    var colorHex: String = "#2F6FED"
+    var remoteURL: String?
+    var ctag: String?
+    var isVisible: Bool = true
+    var isReadOnly: Bool = false
+    var sortOrder: Int = 0
+    var account: Account?
+    @Relationship(deleteRule: .cascade, inverse: \EventResource.calendar) var events: [EventResource]? = []
+
+    init(name: String, colorHex: String, remoteURL: String? = nil, account: Account? = nil) {
+        self.name = name; self.colorHex = colorHex; self.remoteURL = remoteURL; self.account = account
+    }
+
+    var color: Color { Color(hex: colorHex) }
+    var isRemote: Bool { remoteURL != nil }
+}
+
+/// One calendar object (an .ics resource). Kept as raw ICS so nothing another app wrote is lost;
+/// a few fields are copied out so date-range queries stay fast.
+@Model
+final class EventResource {
+    var id: UUID = UUID()
+    var uid: String = ""
+    var remoteURL: String?
+    var etag: String?
+    var ics: String = ""
+    var title: String = ""
+    var start: Date = Date()
+    var end: Date = Date()
+    var isAllDay: Bool = false
+    var isRecurring: Bool = false
+    var needsUpload: Bool = false
+    var pendingDelete: Bool = false
+    var calendar: CalendarSource?
+
+    init(ics: String, calendar: CalendarSource?) {
+        self.calendar = calendar
+        self.ics = ics
+        refreshIndex()
+    }
+
+    func refreshIndex() {
+        let s = EventSeries(ics: ics)
+        guard let m = s.master else { return }
+        uid = m.uid; title = m.title; start = m.start; isAllDay = m.allDay
+        isRecurring = m.rrule != nil || !s.overrides.isEmpty
+        // For recurring events the index end is "forever" so range queries always include them.
+        end = isRecurring ? .distantFuture : m.end
+    }
+}
+
+// MARK: - Colors
+
+enum Palette {
+    static let colors = ["#2F6FED", "#E5484D", "#30A46C", "#F76B15", "#8E4EC6", "#0091FF", "#E93D82", "#FFB224", "#12A594", "#6E56CF", "#978365", "#687076"]
+    static func next(after used: [String]) -> String { colors.first { !used.contains($0) } ?? colors.randomElement()! }
+}
