@@ -25,6 +25,7 @@ targets:
       path: C8Calendar/Info.plist
       properties:
         ITSAppUsesNonExemptEncryption: false
+        NSBonjourServices: [_c8calendar._tcp]
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
     settings:

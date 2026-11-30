@@ -10,6 +10,7 @@ struct RootView: View {
     @State private var editing: EditorRequest?
     @State private var detail: Occurrence?
     @State private var dragOffset: CGFloat = 0
+    @State private var debugAdd: AccountKind?
 
     var body: some View {
         HStack(spacing: 0) {
@@ -33,6 +34,12 @@ struct RootView: View {
             .tint(settings.accent)
         }
         .sheet(isPresented: $showSettings) { SettingsView().tint(settings.accent).preferredColorScheme(settings.theme.scheme) }
+        .sheet(item: $debugAdd) { k in AddAccountView(kind: k).tint(settings.accent) }
+        .onAppear {
+            #if DEBUG
+            if let k = UserDefaults.standard.string(forKey: "testAddAccount").flatMap(AccountKind.init(rawValue:)) { debugAdd = k }
+            #endif
+        }
         .sheet(item: $editing) { req in EventEditorView(request: req).tint(settings.accent).preferredColorScheme(settings.theme.scheme) }
         .sheet(item: $detail) { occ in
             EventDetailView(occurrence: occ, onEdit: {

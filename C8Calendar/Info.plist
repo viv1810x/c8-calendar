@@ -25,5 +25,9 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_c8calendar._tcp</string>
+	</array>
 </dict>
 </plist>

@@ -13,6 +13,8 @@ struct AddAccountView: View {
     @State private var busy = false
     @State private var error: String?
     @State private var found: [RemoteCalendar] = []
+    @StateObject private var browser = ServerBrowser()
+    @State private var resolving: String?
 
     var body: some View {
         NavigationStack {
@@ -21,6 +23,35 @@ struct AddAccountView: View {
                     HStack(spacing: 12) {
                         Image(systemName: kind.symbol).font(.largeTitle).foregroundStyle(.tint).frame(width: 50)
                         VStack(alignment: .leading) { Text(kind.title).font(.headline); Text(kind.subtitle).font(.footnote).foregroundStyle(.secondary) }
+                    }
+                }
+                if kind == .c8server {
+                    Section {
+                        if browser.servers.isEmpty {
+                            HStack(spacing: 10) {
+                                ProgressView()
+                                Text("Looking for servers on this network…").foregroundStyle(.secondary)
+                            }
+                        }
+                        ForEach(browser.servers) { s in
+                            Button {
+                                Task {
+                                    resolving = s.name
+                                    if let u = await browser.resolve(s) { url = u; if name.isEmpty { name = s.name } }
+                                    resolving = nil
+                                }
+                            } label: {
+                                HStack {
+                                    Image(systemName: "server.rack").foregroundStyle(.tint)
+                                    Text(s.name).foregroundStyle(.primary)
+                                    Spacer()
+                                    if resolving == s.name { ProgressView() }
+                                    else if !url.isEmpty && name == s.name { Image(systemName: "checkmark").foregroundStyle(.tint) }
+                                }
+                            }
+                        }
+                    } header: { Text("Found nearby") } footer: {
+                        Text("Servers on your Wi-Fi appear here. Away from home, type the address below instead.")
                     }
                 }
                 Section {
@@ -38,14 +69,13 @@ struct AddAccountView: View {
                 if kind == .c8server {
                     Section("Don't have one yet?") {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Install C8 Calendar Server on any computer that stays on (a home server, Raspberry Pi, NAS or VPS):")
+                            Text("Install it on any computer that stays on (home server, Raspberry Pi, NAS, Mac or VPS). Paste this in its Terminal:")
                                 .font(.footnote)
-                            Text("docker compose up -d").font(.footnote.monospaced()).padding(6)
+                            Text(Self.installCommand).font(.caption.monospaced()).padding(8)
                                 .background(RoundedRectangle(cornerRadius: 6).fill(Color(.tertiarySystemFill)))
-                            Text("or on Linux without Docker:").font(.footnote)
-                            Text("sudo ./install.sh").font(.footnote.monospaced()).padding(6)
-                                .background(RoundedRectangle(cornerRadius: 6).fill(Color(.tertiarySystemFill)))
-                            Text("It prints the address, username and password to enter here. Your events stay on your own hardware.")
+                            Button { UIPasteboard.general.string = Self.installCommand } label: { Label("Copy Command", systemImage: "doc.on.doc") }
+                                .font(.footnote)
+                            Text("It prints a username and password, and the server then shows up above automatically. Windows and Docker downloads: github.com/\(Self.repo)")
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
                         .textSelection(.enabled)
@@ -67,6 +97,8 @@ struct AddAccountView: View {
                 }
             }
             .navigationTitle("Add \(kind.title)").navigationBarTitleDisplayMode(.inline)
+            .onAppear { if kind == .c8server { browser.start() } }
+            .onDisappear { browser.stop() }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -78,6 +110,9 @@ struct AddAccountView: View {
             }
         }
     }
+
+    static let repo = "OWNER/c8-calendar-server"
+    static let installCommand = "curl -fsSL https://raw.githubusercontent.com/\(repo)/main/get.sh | sh"
 
     private var placeholder: String {
         switch kind {
