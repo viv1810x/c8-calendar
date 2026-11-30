@@ -12,9 +12,11 @@
 		14F77584558F74AED6B4B275 /* CalendarStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC9020EEFD713743ABA9B931 /* CalendarStore.swift */; };
 		35ABCD44214FA7952F428E06 /* CalDAVIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 725AE90E2A9C9E575F7E09D3 /* CalDAVIntegrationTests.swift */; };
 		3D625FA4EDC59BC895413145 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 792A9F99B0BA67FF201A6643 /* RootView.swift */; };
+		409DB42AF7BBE151159052C1 /* WatchAddView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 765899AE75668D8A5F6DB615 /* WatchAddView.swift */; };
 		47E2CD0BC3E1F51339B29189 /* RRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1264F14FA0110E1DFB7AAE4 /* RRule.swift */; };
 		4EB1CA7592754086A1E94E92 /* CalDAVClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C5C960A1D8230911BF18E1A /* CalDAVClient.swift */; };
 		507A8A5AC39AD0B64A8A9F2F /* DebugHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04C4D8E8038CFE3F6DE35A63 /* DebugHooks.swift */; };
+		5205C7F85514D5096BCE32DD /* WatchSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A2FB88E205F3F6E0C87D4AB /* WatchSettingsView.swift */; };
 		54D4CFC0E6124009050F5423 /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99AB6A16E79DF64DC640D586 /* SidebarView.swift */; };
 		5AEE671F0DF1085F995D8FAE /* SyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5A20D5AD8E3AEC7D0FD9E95 /* SyncEngine.swift */; };
 		62A0CA129CA1FE60E8EF1F71 /* WatchPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = B967802BAF98D89F04EDABA9 /* WatchPayload.swift */; };
@@ -32,6 +34,7 @@
 		94382FF5CDB0C9F93DB25A9E /* AgendaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EC814EFEF02F6052FF565AA /* AgendaView.swift */; };
 		9623E4394207CF3A6340B251 /* CustomizeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEE442B4DBE09CD68A7E1A64 /* CustomizeViews.swift */; };
 		A9D300B570EAB3B01261C390 /* ICSTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73FFE5E76457C376663FD860 /* ICSTests.swift */; };
+		ADACBCB03228710D63270923 /* WatchModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ED575C00F050D32C07F7095 /* WatchModel.swift */; };
 		C05CC9E8E65274D1A3312FA1 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6922DAB495D529A0CCFB8B6 /* AppSettings.swift */; };
 		CCE21D2B51FBCD1C8300C5AF /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAF5CCC010DD4595B86E8282 /* Models.swift */; };
 		D657C765191D216BF6A28B51 /* ColorHex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B7DDFABE3BFA78A4892FB50 /* ColorHex.swift */; };
@@ -90,10 +93,13 @@
 		589442D734A712E5A085CD45 /* ICS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICS.swift; sourceTree = "<group>"; };
 		645DCA4566A40766C469D63D /* MonthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthView.swift; sourceTree = "<group>"; };
 		6531F9B16C7B74598AECACEE /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		6A2FB88E205F3F6E0C87D4AB /* WatchSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSettingsView.swift; sourceTree = "<group>"; };
 		6C03B7E2245AC63CA9870799 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		6C5C960A1D8230911BF18E1A /* CalDAVClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalDAVClient.swift; sourceTree = "<group>"; };
+		6ED575C00F050D32C07F7095 /* WatchModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchModel.swift; sourceTree = "<group>"; };
 		725AE90E2A9C9E575F7E09D3 /* CalDAVIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalDAVIntegrationTests.swift; sourceTree = "<group>"; };
 		73FFE5E76457C376663FD860 /* ICSTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICSTests.swift; sourceTree = "<group>"; };
+		765899AE75668D8A5F6DB615 /* WatchAddView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchAddView.swift; sourceTree = "<group>"; };
 		777A729C0BFD237BD6BAD050 /* DeviceCalendars.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCalendars.swift; sourceTree = "<group>"; };
 		792A9F99B0BA67FF201A6643 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		8B7DDFABE3BFA78A4892FB50 /* ColorHex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorHex.swift; sourceTree = "<group>"; };
@@ -215,7 +221,10 @@
 			isa = PBXGroup;
 			children = (
 				8F960525DDFDED46864BD331 /* Assets.xcassets */,
+				765899AE75668D8A5F6DB615 /* WatchAddView.swift */,
 				2B80E5160C42E6F50A220172 /* WatchApp.swift */,
+				6ED575C00F050D32C07F7095 /* WatchModel.swift */,
+				6A2FB88E205F3F6E0C87D4AB /* WatchSettingsView.swift */,
 			);
 			path = C8CalendarWatch;
 			sourceTree = "<group>";
@@ -400,8 +409,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				E060F59608F754097AEAFBFB /* ColorHex.swift in Sources */,
+				409DB42AF7BBE151159052C1 /* WatchAddView.swift in Sources */,
 				81B2DFEF00326574B55B3C5B /* WatchApp.swift in Sources */,
+				ADACBCB03228710D63270923 /* WatchModel.swift in Sources */,
 				DF692391AB282599FA40C88B /* WatchPayload.swift in Sources */,
+				5205C7F85514D5096BCE32DD /* WatchSettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
