@@ -3,30 +3,33 @@ import SwiftData
 import SwiftUI
 
 enum AccountKind: String, Codable, CaseIterable, Identifiable {
-    case local, icloud, nextcloud, caldav
+    case local, c8server, icloud, nextcloud, caldav
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .local: return "On My Device"
+        case .c8server: return "C8 Calendar Server"
         case .icloud: return "iCloud"
         case .nextcloud: return "Nextcloud"
-        case .caldav: return "CalDAV Server"
+        case .caldav: return "Other CalDAV Server"
         }
     }
     var subtitle: String {
         switch self {
         case .local: return "Calendars stored only on this device"
+        case .c8server: return "Our own free server: run it at home in one command"
         case .icloud: return "Apple ID with an app-specific password"
-        case .nextcloud: return "Your own Nextcloud, e.g. on a home server"
+        case .nextcloud: return "Already have Nextcloud? Use its calendars"
         case .caldav: return "Radicale, Baïkal, SOGo, Fastmail, Zimbra, company servers…"
         }
     }
     var symbol: String {
         switch self {
         case .local: return "iphone"
+        case .c8server: return "server.rack"
         case .icloud: return "icloud"
-        case .nextcloud: return "server.rack"
+        case .nextcloud: return "cloud"
         case .caldav: return "building.2"
         }
     }

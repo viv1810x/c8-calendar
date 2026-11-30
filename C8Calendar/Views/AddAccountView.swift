@@ -26,7 +26,7 @@ struct AddAccountView: View {
                 Section {
                     TextField("Account name", text: $name, prompt: Text(defaultName))
                     if kind != .icloud {
-                        TextField("Server address", text: $url, prompt: Text(kind == .nextcloud ? "https://cloud.example.com" : "https://calendar.example.com/dav"))
+                        TextField("Server address", text: $url, prompt: Text(placeholder))
                             .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                     }
                     TextField(kind == .icloud ? "Apple ID (email)" : "Username", text: $username)
@@ -34,6 +34,23 @@ struct AddAccountView: View {
                     SecureField(kind == .icloud ? "App-specific password" : "Password", text: $password).textContentType(.password)
                     if kind != .icloud { Toggle("Allow self-signed certificate", isOn: $allowSelfSigned) }
                 } footer: { Text(help) }
+
+                if kind == .c8server {
+                    Section("Don't have one yet?") {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Install C8 Calendar Server on any computer that stays on (a home server, Raspberry Pi, NAS or VPS):")
+                                .font(.footnote)
+                            Text("docker compose up -d").font(.footnote.monospaced()).padding(6)
+                                .background(RoundedRectangle(cornerRadius: 6).fill(Color(.tertiarySystemFill)))
+                            Text("or on Linux without Docker:").font(.footnote)
+                            Text("sudo ./install.sh").font(.footnote.monospaced()).padding(6)
+                                .background(RoundedRectangle(cornerRadius: 6).fill(Color(.tertiarySystemFill)))
+                            Text("It prints the address, username and password to enter here. Your events stay on your own hardware.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                        .textSelection(.enabled)
+                    }
+                }
 
                 if let error { Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) } }
 
@@ -62,8 +79,17 @@ struct AddAccountView: View {
         }
     }
 
+    private var placeholder: String {
+        switch kind {
+        case .c8server: return "http://192.168.1.10:5232"
+        case .nextcloud: return "https://cloud.example.com"
+        default: return "https://calendar.example.com/dav"
+        }
+    }
+
     private var defaultName: String {
         switch kind {
+        case .c8server: return URL(string: normalizedURL)?.host.map { "C8 Server (\($0))" } ?? "C8 Calendar Server"
         case .icloud: return "iCloud"
         case .nextcloud: return "Nextcloud"
         default: return URL(string: normalizedURL)?.host ?? "Calendar Server"
@@ -72,6 +98,7 @@ struct AddAccountView: View {
 
     private var help: String {
         switch kind {
+        case .c8server: return "Enter the address the server printed when it started (port 5232 by default). It can be a home IP, a Tailscale name or an https:// domain."
         case .icloud: return "Create an app-specific password at account.apple.com → Sign-In and Security → App-Specific Passwords. Your normal Apple ID password won't work."
         case .nextcloud: return "Use your Nextcloud address (for example https://c8server.your-tailnet.ts.net:8443). An app password from Nextcloud → Settings → Security is recommended."
         case .caldav: return "Enter the server root or the CalDAV address. Works with Radicale, Baïkal, SOGo, Zimbra, Kerio, Fastmail, Synology and most company CalDAV servers. For Exchange/Microsoft 365, add the account in the system Settings app and turn on Device Accounts."
@@ -81,7 +108,13 @@ struct AddAccountView: View {
 
     private var normalizedURL: String {
         var u = (kind == .icloud ? AccountKind.icloud.defaultURL : url).trimmingCharacters(in: .whitespaces)
-        if !u.isEmpty && !u.contains("://") { u = "https://" + u }
+        if !u.isEmpty && !u.contains("://") {
+            // C8 Calendar Server usually runs on a home network over plain HTTP on port 5232.
+            if kind == .c8server {
+                u = "http://" + u
+                if let c = URLComponents(string: u), c.port == nil, let host = c.host, !host.contains(".ts.net") { u = u.replacingOccurrences(of: host, with: host + ":5232") }
+            } else { u = "https://" + u }
+        }
         if kind == .nextcloud, !u.contains("/remote.php") {
             u = u.hasSuffix("/") ? u + "remote.php/dav/" : u + "/remote.php/dav/"
         }

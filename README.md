@@ -6,7 +6,9 @@ A clean, Business-Calendar-style calendar for **iPhone, iPad, Mac (Catalyst) and
 | Option | How |
 |---|---|
 | **On this device** | "On My Device" calendars (Personal, Work by default). Stored locally with SwiftData, never uploaded. |
-| **Your server** | CalDAV two-way sync: **Nextcloud** (e.g. on c8server), **Radicale / Baïkal / SOGo / Synology / Zimbra / Fastmail / company CalDAV**. |
+| **C8 Calendar Server** (recommended) | Our own self-hosted server in [`Server/`](Server/README.md): one small binary or `docker compose up -d`. |
+| **Nextcloud** | Use the calendars of an existing Nextcloud. |
+| **Other CalDAV** | Radicale, Baïkal, SOGo, Synology, Zimbra, Fastmail, company CalDAV servers. |
 | **iCloud** | CalDAV at caldav.icloud.com with an app-specific password. |
 | **Exchange / Microsoft 365 / Google (corporate)** | Settings → "Connect Device Accounts": uses the accounts already added in system Settings (EventKit), so company sign-in rules keep working. |
 
