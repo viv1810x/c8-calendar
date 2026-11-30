@@ -142,7 +142,13 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
     func refresh() {
         guard WCSession.isSupported(), WCSession.default.activationState == .activated, WCSession.default.isReachable else { return }
         WCSession.default.sendMessage(["refresh": true], replyHandler: { reply in
-            if let d = Self.unpack(reply) { Task { @MainActor in self.apply(d) } }
+            let d = Self.unpack(reply)
+            Task { @MainActor in
+                if let d { self.apply(d) }
+                // The phone just answered, so it's reachable: push anything it hasn't confirmed yet.
+                self.phoneReachable = true
+                self.resendQueued()
+            }
         }, errorHandler: nil)
     }
 

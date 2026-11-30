@@ -1,0 +1,160 @@
+<title>C8 Calendar Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product showcase, calm and confident
+   IDEA an Apple-style product shelf: the real devices side by side, screens you flip through
+   PICTURE iPhone and Apple Watch frames holding live screenshots, switched by tabs under each
+   COLOUR white ground (night #0b0d12), ink, app blue #2F6FED leads, orange #F76B15 marks the watch→phone sync
+   TYPE Instrument Sans display + Inter text
+   LAYOUT laptop: title row, then phone (wide) and watch (narrow) on one shelf; phone: title, phone, watch stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0d12);--ink:light-dark(#11141b,#eef1f6);--mute:light-dark(#5d6573,#9aa3b2);--line:light-dark(#e4e7ee,#232833);--shelf:light-dark(#f3f5fa,#141821);--blue:#2F6FED;--orange:#F76B15;--chip:light-dark(#eaf0fe,#1a2440)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"Instrument Sans",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700}
+.lede{font-size:17px;color:var(--mute);max-width:62ch;margin:12px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:20px;align-items:end;justify-content:space-between}
+.stats{display:flex;flex-wrap:wrap;gap:22px}
+.stat b{display:block;font:700 28px/1 "Instrument Sans",sans-serif;color:var(--blue);white-space:nowrap}
+.stat span{font-size:13px;color:var(--mute)}
+.shelf{background:var(--shelf);border-radius:28px;margin-top:28px;padding:clamp(20px,3vw,40px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+.dev{display:flex;flex-direction:column;align-items:center;gap:16px}
+.phone{width:min(100%,330px);aspect-ratio:1206/2622;border-radius:48px;padding:11px;background:#16181d;box-shadow:0 0 0 2px #2c2f36,0 20px 40px -24px rgba(0,0,0,.45)}
+.watch{width:min(100%,230px);aspect-ratio:422/514;border-radius:56px;padding:16px;background:#16181d;box-shadow:0 0 0 2px #2c2f36,0 20px 40px -24px rgba(0,0,0,.45);position:relative}
+.watch::after{content:"";position:absolute;right:-9px;top:28%;width:8px;height:44px;border-radius:0 6px 6px 0;background:#2c2f36}
+.screen{width:100%;height:100%;border-radius:38px;overflow:hidden;background:#000}
+.watch .screen{border-radius:42px}
+.screen img{width:100%;height:100%;object-fit:cover;display:block}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.tabs button{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 14px;min-height:40px;cursor:pointer}
+.tabs button:hover{border-color:var(--blue)}
+.tabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.cap{font-size:15px;color:var(--mute);text-align:center;max-width:36ch;min-height:3.1em;margin:0}
+.label{font:600 15px Inter,sans-serif}
+.watchcol{display:flex;flex-direction:column;gap:24px}
+.note{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:18px}
+.note h3{margin:0 0 6px;font:600 16px Inter,sans-serif}
+.note p{margin:0;font-size:15px;color:var(--mute)}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center;margin-top:22px}
+.step{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.step .watch{width:min(100%,170px);border-radius:44px;padding:12px}
+.step .watch .screen{border-radius:32px}
+.step .phone{width:min(100%,180px);border-radius:30px;padding:7px}
+.step .phone .screen{border-radius:24px}
+.step p{margin:0;font-size:15px;color:var(--mute);max-width:28ch}
+.step b{color:var(--ink)}
+.arrow{color:var(--orange);font:700 28px Inter,sans-serif}
+.pill{display:inline-block;background:var(--chip);color:var(--blue);font:600 13px Inter,sans-serif;border-radius:999px;padding:4px 10px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-top:22px}
+.feat div{border-top:2px solid var(--blue);padding-top:12px}
+.feat h3{margin:0 0 4px;font:600 16px Inter,sans-serif}
+.feat p{margin:0;font-size:15px;color:var(--mute)}
+.small{font-size:13px;color:var(--mute);margin-top:18px}
+@media(max-width:760px){.shelf{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:minmax(0,1fr)}.arrow{transform:rotate(90deg);justify-self:center}}
+</style>
+
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>C8 Calendar on iPhone and Apple Watch</h1>
+      <p class="lede">Real screens from the paired iPhone 17 and Apple Watch Ultra simulators, running the current build with demo data. Tap the buttons to flip through each device.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>432</b><span>events copied to the watch</span></div>
+      <div class="stat"><b>12 KB</b><span>size of that copy</span></div>
+      <div class="stat"><b>&lt;1 s</b><span>watch → iPhone when nearby</span></div>
+    </div>
+  </div>
+
+  <div class="shelf">
+    <div class="dev">
+      <div class="phone"><div class="screen"><img id="phoneImg" src="img/phone-month.jpg" alt="iPhone Month view"></div></div>
+      <div class="tabs" id="phoneTabs"></div>
+      <p class="cap" id="phoneCap"></p>
+    </div>
+    <div class="watchcol">
+      <div class="dev">
+        <div class="watch"><div class="screen"><img id="watchImg" src="img/watch-agenda.jpg" alt="Watch Agenda"></div></div>
+        <div class="tabs" id="watchTabs"></div>
+        <p class="cap" id="watchCap"></p>
+      </div>
+      <div class="note">
+        <h3>Works away from your iPhone</h3>
+        <p>The watch keeps its own copy of the calendar. Events you add or delete on it are saved on the watch and sent when the iPhone is back in range.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Added on the watch, saved on the iPhone</h2>
+  <p class="lede">“Coffee with Sam” was created on the watch during this demo. The iPhone received it, saved it to the Personal calendar and confirmed it back.</p>
+  <div class="flow">
+    <div class="step">
+      <div class="watch"><div class="screen"><img src="img/watch-add.jpg" alt="New Event on the watch"></div></div>
+      <p><b>1. New Event on the watch.</b> Dictate a title, pick a time with the Digital Crown.</p>
+    </div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="step">
+      <div class="watch"><div class="screen"><img src="img/watch-agenda.jpg" alt="Event in watch agenda"></div></div>
+      <p><b>2. Shows up instantly</b> as Up Next. Marked “waiting for iPhone” until confirmed.</p>
+    </div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="step">
+      <div class="phone"><div class="screen"><img src="img/phone-agenda.jpg" alt="Event in iPhone agenda"></div></div>
+      <p><b>3. On the iPhone</b> at 4 PM, then synced to your server like any event.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>What you're looking at</h2>
+  <div class="feat">
+    <div><h3>Four views</h3><p>Day, Week, Month and Agenda on iPhone; Agenda, Day and Month on the watch, swiped with the Crown.</p></div>
+    <div><h3>Your server or your device</h3><p>On-device calendars, C8 Calendar Server, Nextcloud, iCloud, other CalDAV and Exchange accounts.</p></div>
+    <div><h3>Customizable</h3><p>Theme, accent, event style, text size, week length, zoom, 24-hour time, defaults. The watch has its own settings.</p></div>
+    <div><h3>Finds your server</h3><p>On home Wi-Fi the C8 Calendar Server appears in Add Account automatically.</p></div>
+  </div>
+  <p class="small">All events are sample data. Screens captured 30 Nov 2026 from the simulators; colours follow the default blue accent.</p>
+</div></section>
+
+<script>
+{
+const phone=[
+  ["month","Month","The month grid with colored event chips, and the selected day’s events underneath."],
+  ["week","Week","Seven days on a timeline. Overlapping events stack so titles stay readable."],
+  ["day","Day","One day at full width with a red line for the current time."],
+  ["agenda","Agenda","Every upcoming event, grouped by day. “Coffee with Sam” came from the watch."],
+  ["dark","Dark mode","The Week view in dark mode. Theme can follow the system or be fixed."],
+  ["addserver","Add server","Adding a C8 Calendar Server: servers on your Wi-Fi are listed, plus a one-line install command."]
+];
+const watch=[
+  ["agenda","Agenda","Up Next card and today’s events, from the copy stored on the watch."],
+  ["day","Day","Hour timeline with the current time. Arrows step through days."],
+  ["month","Month","Month grid with event dots. Tap a day to open it."],
+  ["add","Add","New Event: title, location, quick presets, day, time, length, calendar."],
+  ["settings","Settings","Sync status, 434-event copy, views, look and defaults for new events."]
+];
+function setup(list,tabsId,imgId,capId,prefix,label){
+  const tabs=document.getElementById(tabsId),img=document.getElementById(imgId),cap=document.getElementById(capId);
+  const show=i=>{
+    const [k,name,text]=list[i];
+    img.src="img/"+prefix+"-"+k+".jpg";img.alt=label+" "+name;cap.textContent=text;
+    tabs.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-pressed",j===i?"true":"false"));
+  };
+  tabs.innerHTML=list.map(([k,name])=>'<button type="button" aria-pressed="false">'+name+'</button>').join("");
+  tabs.querySelectorAll("button").forEach((b,i)=>b.addEventListener("click",()=>show(i)));
+  show(0);
+  list.forEach(([k])=>{const p=new Image();p.src="img/"+prefix+"-"+k+".jpg"});
+}
+setup(phone,"phoneTabs","phoneImg","phoneCap","phone","iPhone");
+setup(watch,"watchTabs","watchImg","watchCap","watch","Apple Watch");
+}
+</script>
