@@ -30,7 +30,7 @@ struct MonthView: View {
                                     .frame(maxHeight: .infinity, alignment: .top).padding(.top, 6)
                             }
                             ForEach(week, id: \.self) { day in
-                                DayCell(day: day, events: occ.filter { $0.touches(day, cal: cal) }, height: rowH,
+                                DayCell(day: day, events: occ.filter { $0.touches(day, cal: cal) && !$0.isDailySunTime }, height: rowH,
                                         compact: compact, inMonth: cal.isDate(day, equalTo: store.selectedDate, toGranularity: .month),
                                         selected: cal.isDate(day, inSameDayAs: store.selectedDate),
                                         weekend: cal.isDateInWeekend(day))
@@ -232,6 +232,7 @@ struct EventRow: View {
         if let day, !Calendar.current.isDate(event.start, inSameDayAs: day) {
             return Calendar.current.isDate(event.end, inSameDayAs: day) ? "Until \(settings.time(event.end))" : "All day"
         }
+        if event.end == event.start { return settings.time(event.start) } // a moment, like sunrise
         return "\(settings.time(event.start)) – \(settings.time(event.end))"
     }
 }

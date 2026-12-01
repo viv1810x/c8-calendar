@@ -11,6 +11,7 @@ struct RootView: View {
     @State private var detail: Occurrence?
     @State private var dragOffset: CGFloat = 0
     @State private var debugAdd: AccountKind?
+    @State private var debugSpecial = false
     #if DEBUG
     static let forceWide = UserDefaults.standard.bool(forKey: "testWide")
     #else
@@ -50,9 +51,11 @@ struct RootView: View {
         }
         .sheet(isPresented: $showSettings) { SettingsView().tint(settings.accent).preferredColorScheme(settings.theme.scheme) }
         .sheet(item: $debugAdd) { k in AddAccountView(kind: k).tint(settings.accent) }
+        .sheet(isPresented: $debugSpecial) { NavigationStack { SpecialCalendarsView() }.tint(settings.accent) }
         .onAppear {
             #if DEBUG
             if let k = UserDefaults.standard.string(forKey: "testAddAccount").flatMap(AccountKind.init(rawValue:)) { debugAdd = k }
+            if UserDefaults.standard.bool(forKey: "testSpecialSettings") { debugSpecial = true }
             #endif
         }
         .sheet(item: $editing) { req in EventEditorView(request: req).tint(settings.accent).preferredColorScheme(settings.theme.scheme) }

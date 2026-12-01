@@ -5,7 +5,7 @@ import EventKit
 
 /// One event occurrence as shown on screen, whatever account it came from.
 struct Occurrence: Identifiable, Hashable {
-    enum Ref: Hashable { case stored(UUID), device(String) }
+    enum Ref: Hashable { case stored(UUID), device(String), special(String) }
     var id: String
     var ref: Ref
     var title: String
@@ -29,6 +29,8 @@ struct Occurrence: Identifiable, Hashable {
         return start < e && end > s
     }
     var isMultiDay: Bool { allDay || !Calendar.current.isDate(start, inSameDayAs: end.addingTimeInterval(-1)) }
+    /// Sunrise, golden hour… happen every day, so the month grid leaves them out (they'd crowd out real events).
+    var isDailySunTime: Bool { if case .special = ref { return !allDay }; return false }
 }
 
 enum ViewMode: String, CaseIterable, Identifiable {
@@ -139,6 +141,13 @@ final class CalendarStore: ObservableObject {
             }
         }
         out += device.occurrences(in: range)
+        // Special calendars (moon, sky, photography…), calculated on the device.
+        let prefs = AppSettings.shared
+        for e in SpecialCalendars.events(in: range, enabled: prefs.specialKinds, location: prefs.specialLocation, calendar: calendar) {
+            out.append(Occurrence(id: e.id, ref: .special(e.id), title: e.title, start: e.start, end: e.end, allDay: e.allDay,
+                                  colorHex: e.kind.group.colorHex, location: "", notes: e.notes, calendarName: e.kind.group.rawValue,
+                                  isRecurring: false))
+        }
         out.sort { ($0.allDay ? 0 : 1, $0.start, $0.title) < ($1.allDay ? 0 : 1, $1.start, $1.title) }
         if cache.count > 60 { cache.removeAll() }
         cache[key] = out
@@ -211,6 +220,8 @@ final class CalendarStore: ObservableObject {
                 try? device.store.remove(ek, span: .futureEvents, commit: true)
             }
             device.reload(); bump()
+        case .special:
+            break // calculated events can't be deleted; turn the calendar off in Settings instead
         }
     }
 

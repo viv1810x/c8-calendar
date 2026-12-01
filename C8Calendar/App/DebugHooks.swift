@@ -12,6 +12,12 @@ enum DebugHooks {
         let d = UserDefaults.standard
         if let m = d.string(forKey: "testMode"), let mode = ViewMode(rawValue: m) { store.mode = mode }
         if d.bool(forKey: "seedDemo") { seed(store) }
+        // -testSpecialAll YES: every special calendar on, sun times for New York.
+        if d.bool(forKey: "testSpecialAll") {
+            let s = AppSettings.shared
+            s.specialCalendars = Set(SpecialKind.allCases.map(\.rawValue))
+            s.specialLatitude = 40.7128; s.specialLongitude = -74.0060; s.specialPlace = "New York, NY"
+        }
         if let url = d.string(forKey: "testCalDAV"), !store.accounts.contains(where: { $0.serverURL == url }) {
             let a = Account(name: "Test Server", kind: .caldav, serverURL: url, username: d.string(forKey: "testUser") ?? "")
             store.context.insert(a)

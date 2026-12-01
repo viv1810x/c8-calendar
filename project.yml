@@ -44,6 +44,7 @@ targets:
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
         INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: Show and edit the calendars from Exchange, Outlook, Google and other accounts set up on this device.
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: Sync with calendar servers on your home network.
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Work out sunrise, sunset, golden hour and other sun times for where you are. Your location stays on this device.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1,2,6"
         SUPPORTS_MACCATALYST: YES

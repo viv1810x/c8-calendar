@@ -176,6 +176,8 @@ struct EventEditorView: View {
                 if let r = master.rrule, repeatChoice != .custom {
                     if let u = r.until { repeatEnd = .onDate; repeatUntil = u } else if let c = r.count { repeatEnd = .after; repeatCount = c }
                 }
+            case .special:
+                return // read-only; the detail view never offers Edit for these
             case .device(let id):
                 guard let ek = device.event(id) else { return }
                 data = VEventData(uid: ek.calendarItemExternalIdentifier ?? UUID().uuidString, title: ek.title ?? "", location: ek.location ?? "",

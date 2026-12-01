@@ -44,6 +44,18 @@ final class AppSettings: ObservableObject {
     @Published var showFloatingButton: Bool { didSet { d.set(showFloatingButton, forKey: "showFloatingButton") } }
     @Published var syncMinutes: Int { didSet { d.set(syncMinutes, forKey: "syncMinutes") } }
 
+    // Special calendars (moon, sky, photography…): all off until turned on in Settings.
+    @Published var specialCalendars: Set<String> { didSet { d.set(Array(specialCalendars), forKey: "specialCalendars") } }
+    @Published var specialPlace: String { didSet { d.set(specialPlace, forKey: "specialPlace") } }
+    @Published var specialLatitude: Double? { didSet { d.set(specialLatitude, forKey: "specialLatitude") } }
+    @Published var specialLongitude: Double? { didSet { d.set(specialLongitude, forKey: "specialLongitude") } }
+
+    var specialKinds: Set<SpecialKind> { Set(specialCalendars.compactMap(SpecialKind.init(rawValue:))) }
+    var specialLocation: SpecialCalendars.Location? {
+        guard let la = specialLatitude, let lo = specialLongitude else { return nil }
+        return .init(latitude: la, longitude: lo)
+    }
+
     private init() {
         theme = Theme(rawValue: d.string(forKey: "theme") ?? "") ?? .system
         accentHex = d.string(forKey: "accent") ?? "#2F6FED"
@@ -67,6 +79,10 @@ final class AppSettings: ObservableObject {
         swipeToNavigate = d.object(forKey: "swipeToNavigate") as? Bool ?? true
         showFloatingButton = d.object(forKey: "showFloatingButton") as? Bool ?? true
         syncMinutes = d.object(forKey: "syncMinutes") as? Int ?? 10
+        specialCalendars = Set(d.stringArray(forKey: "specialCalendars") ?? [])
+        specialPlace = d.string(forKey: "specialPlace") ?? ""
+        specialLatitude = d.object(forKey: "specialLatitude") as? Double
+        specialLongitude = d.object(forKey: "specialLongitude") as? Double
     }
 
     var accent: Color { Color(hex: accentHex) }

@@ -39,6 +39,13 @@ struct SettingsView: View {
                     NavigationLink { AppearanceSettingsView() } label: { Label("Appearance", systemImage: "paintpalette") }
                     NavigationLink { CalendarBehaviorSettingsView() } label: { Label("Calendar & Views", systemImage: "calendar") }
                     NavigationLink { NewEventSettingsView() } label: { Label("New Events", systemImage: "plus.square") }
+                    NavigationLink { SpecialCalendarsView() } label: {
+                        HStack {
+                            Label("Special Calendars", systemImage: "moon.stars")
+                            Spacer()
+                            Text(settings.specialCalendars.isEmpty ? "Off" : "\(settings.specialCalendars.count) on").foregroundStyle(.secondary)
+                        }
+                    }
                 }
 
                 #if targetEnvironment(macCatalyst)

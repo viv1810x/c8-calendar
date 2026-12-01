@@ -35,6 +35,9 @@ struct C8CalendarApp: App {
                 #endif
                 .onChange(of: settings.accentHex) { _, _ in store.bump() }
                 .onChange(of: settings.use24Hour) { _, _ in store.bump() }
+                .onChange(of: settings.specialCalendars) { _, _ in store.bump() }
+                .onChange(of: settings.specialLatitude) { _, _ in store.bump() }
+                .onChange(of: settings.specialLongitude) { _, _ in store.bump() }
         }
         .onChange(of: phase) { _, p in
             if p == .active { Task { await store.syncAll() } }

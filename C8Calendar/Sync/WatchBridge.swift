@@ -48,7 +48,13 @@ final class WatchBridge: NSObject {
         let end = cal.date(byAdding: .day, value: 366, to: today)!
         let resources = Dictionary(((try? store.context.fetch(FetchDescriptor<EventResource>())) ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
 
-        let events: [WatchEvent] = store.occurrences(in: DateInterval(start: start, end: end)).prefix(6000).map { o in
+        // Daily sun times (sunrise, golden hour…) only for the next two weeks, to keep the watch's copy small.
+        let sunCutoff = cal.date(byAdding: .day, value: 14, to: today)!
+        let all = store.occurrences(in: DateInterval(start: start, end: end)).filter { o in
+            if case .special = o.ref, !o.allDay { return o.start >= today && o.start < sunCutoff }
+            return true
+        }
+        let events: [WatchEvent] = all.prefix(6000).map { o in
             var calID = "", ref = "", canDelete = true
             switch o.ref {
             case .stored(let id):
@@ -57,6 +63,8 @@ final class WatchBridge: NSObject {
             case .device(let id):
                 ref = "d:\(id)"
                 if let ek = store.device.event(id) { calID = "d:\(ek.calendar.calendarIdentifier)"; canDelete = ek.calendar.allowsContentModifications }
+            case .special(let id):
+                ref = "x:\(id)"; canDelete = false
             }
             return WatchEvent(id: o.id, title: o.displayTitle, start: o.start, end: o.end, allDay: o.allDay, colorHex: o.colorHex,
                               location: o.location, calendarName: o.calendarName, notes: String(o.notes.prefix(500)),

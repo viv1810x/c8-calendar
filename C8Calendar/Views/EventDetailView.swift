@@ -65,6 +65,7 @@ struct EventDetailView: View {
         switch occurrence.ref {
         case .stored(let id): return store.resource(id)?.calendar?.isReadOnly == false
         case .device(let id): return store.device.event(id)?.calendar.allowsContentModifications ?? false
+        case .special: return false
         }
     }
 
@@ -74,6 +75,7 @@ struct EventDetailView: View {
             guard let acc = store.resource(id)?.calendar?.account else { return nil }
             return acc.kind == .local ? "On this device" : "\(acc.name) (server)"
         case .device(let id): return store.device.event(id)?.calendar.source.title
+        case .special: return "Special calendar (calculated on this device)"
         }
     }
 
@@ -85,6 +87,7 @@ struct EventDetailView: View {
             return Calendar.current.isDate(o.start, inSameDayAs: last) ? "\(o.start.formatted(day)) · All day"
                 : "\(o.start.formatted(day)) – \(last.formatted(day))"
         }
+        if o.end == o.start { return "\(o.start.formatted(day))\n\(settings.time(o.start))" }
         if Calendar.current.isDate(o.start, inSameDayAs: o.end) {
             return "\(o.start.formatted(day))\n\(settings.time(o.start)) – \(settings.time(o.end))"
         }

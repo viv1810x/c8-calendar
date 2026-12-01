@@ -89,7 +89,7 @@ const writeTest = `<pre id="wt" style="position:fixed;bottom:0;left:0;background
 })();
 </script>`
 
-const icsTest = `<!doctype html><meta charset="utf-8"><pre id="out">running</pre><script src="/ics.js"></script><script>
+const icsTest = `<!doctype html><meta charset="utf-8"><pre id="out">running</pre><script src="/ics.js"></script><script src="/astro.js"></script><script>
 const out = []; const ok = (c, m) => out.push((c ? "PASS " : "FAIL ") + m);
 try {
   const sample = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:a\r\nDTSTART;TZID=America/New_York:20261102T090000\r\nDTEND;TZID=America/New_York:20261102T093000\r\nSUMMARY:Stand-up\\, daily\r\nDESCRIPTION:Line one\\nfol\r\n ded\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR;COUNT=6\r\nEXDATE;TZID=America/New_York:20261104T090000\r\nBEGIN:VALARM\r\nTRIGGER:-PT10M\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
@@ -118,6 +118,28 @@ try {
   // The iPhone app writes events like this; make sure the web app reads them the same.
   const ios = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//C8 Server//C8 Calendar 1.0//EN\r\nBEGIN:VEVENT\r\nUID:i\r\nDTSTART:20261130T210000Z\r\nDTEND:20261130T220000Z\r\nSUMMARY:From iPhone\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
   ok(ICS.instances(ios, new Date(Date.UTC(2026, 10, 30)), new Date(Date.UTC(2026, 11, 2))).length === 1, "reads iPhone-written event");
+  // Special calendars: same published times as the iPhone tests (AstronomyTests.swift).
+  const U = (y, mo, d, h = 0, mi = 0) => new Date(Date.UTC(y, mo - 1, d, h, mi));
+  const near = (a, b, min, m) => ok(Math.abs(a - b) / 6e4 < min, m + " (off by " + Math.round(Math.abs(a - b) / 6e4) + " min)");
+  const ph = Astro.phases(U(2024, 4, 1), U(2024, 5, 1));
+  near(ph.find(p => p.phase === 0).date, U(2024, 4, 8, 18, 21), 3, "new moon 8 Apr 2024");
+  near(ph.find(p => p.phase === 2).date, U(2024, 4, 23, 23, 49), 3, "full moon 23 Apr 2024");
+  const ecl = d => Astro.phases(new Date(+d - 2 * 864e5), new Date(+d + 2 * 864e5)).map(p => Astro.eclipse(p.k)).filter(Boolean)[0];
+  ok((ecl(U(2024, 4, 8, 18)) || {}).kind === "Total Solar Eclipse", "total solar eclipse 2024");
+  ok((ecl(U(2023, 4, 20, 4)) || {}).kind === "Hybrid Solar Eclipse", "hybrid solar eclipse 2023");
+  ok((ecl(U(2025, 3, 14, 7)) || {}).kind === "Total Lunar Eclipse", "total lunar eclipse 2025");
+  ok((ecl(U(2024, 3, 25, 7)) || {}).kind === "Penumbral Lunar Eclipse", "penumbral lunar eclipse 2024");
+  near(Astro.season(0, 2024), U(2024, 3, 20, 3, 6), 3, "March equinox 2024");
+  near(Astro.season(1, 2025), U(2025, 6, 21, 2, 42), 3, "June solstice 2025");
+  ok(Math.abs(Astro.moonDistanceKm(U(2024, 10, 17, 11, 26)) - 357200) < 1500, "supermoon distance Oct 2024");
+  const nyDay = new Date(2025, 5, 21); // local date; the test machine is in New York time
+  const sr = Astro.sunCrossings(nyDay, 40.7128, -74.0060, -0.833);
+  near(sr.rise, U(2025, 6, 21, 9, 25), 3, "NYC sunrise 21 Jun 2025"); near(sr.set, U(2025, 6, 22, 0, 31), 3, "NYC sunset 21 Jun 2025");
+  ok(Astro.events(U(2025, 1, 1), U(2026, 1, 1), [], null).length === 0, "nothing unless turned on");
+  const yr = Astro.events(new Date(2025, 0, 1), new Date(2026, 0, 1), ["moonPhases", "fullMoonNames", "eclipses", "seasons"], null);
+  ok(yr.filter(e => e.title.startsWith("🌕")).length === 12, "12 full moons in 2025");
+  ok(yr.some(e => e.title.includes("Harvest Moon")) && yr.filter(e => e.kind === "eclipses").length === 4, "Harvest Moon + 4 eclipses in 2025");
+  ok(Astro.events(new Date(2026, 0, 1), new Date(2027, 0, 1), ["fullMoonNames"], null).some(e => e.title.includes("Blue Moon")), "Blue Moon in 2026");
 } catch (e) { out.push("FAIL exception " + e.stack); }
 document.getElementById("out").textContent = out.join("\n");
 </script>`
