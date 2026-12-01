@@ -111,8 +111,8 @@ struct AddAccountView: View {
         }
     }
 
-    static let repo = "OWNER/c8-calendar-server"
-    static let installCommand = "curl -fsSL https://raw.githubusercontent.com/\(repo)/main/get.sh | sh"
+    static let repo = "viv1810x/c8-calendar-server"
+    static let installCommand = "curl -fsSL https://raw.githubusercontent.com/\(repo)/HEAD/get.sh | sh"
 
     private var placeholder: String {
         switch kind {
