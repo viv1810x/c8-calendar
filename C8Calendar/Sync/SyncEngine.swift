@@ -29,8 +29,13 @@ final class SyncEngine {
             }
             account.lastSync = Date()
             account.lastError = nil
+            account.needsPassword = false
         } catch {
             account.lastError = error.localizedDescription
+            switch error {
+            case CalDAVError.unauthorized, CalDAVError.rateLimited: account.needsPassword = true
+            default: break
+            }
         }
         try? context.save()
     }

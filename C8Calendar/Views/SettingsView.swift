@@ -118,15 +118,26 @@ struct AccountDetailView: View {
                     TextField("Name", text: $account.name)
                     LabeledContent("Server", value: account.serverURL).lineLimit(1).truncationMode(.middle)
                     LabeledContent("User", value: account.username)
-                    SecureField("New password (optional)", text: $password)
-                        .onSubmit { if !password.isEmpty { Keychain.set(password, for: account.id); password = "" } }
+                    if account.needsPassword {
+                        Label("The server rejected the saved password, so automatic sync is paused. Type the current password below and tap Sync Now.", systemImage: "key.slash")
+                            .font(.footnote).foregroundStyle(.orange)
+                    }
+                    SecureField(account.needsPassword ? "Current password" : "New password (optional)", text: $password)
+                        .onSubmit {
+                            let p = password.trimmingCharacters(in: .whitespacesAndNewlines)
+                            guard !p.isEmpty else { return }
+                            Keychain.set(p, for: account.id); password = ""
+                            syncing = true
+                            Task { await store.sync(account); syncing = false }
+                        }
                     Toggle("Allow self-signed certificate", isOn: $account.allowSelfSigned)
                 } header: { Text("Connection") } footer: {
                     Text("Turn on self-signed certificates only for your own home-lab server.")
                 }
                 Section {
                     Button {
-                        if !password.isEmpty { Keychain.set(password, for: account.id); password = "" }
+                        let p = password.trimmingCharacters(in: .whitespacesAndNewlines)
+                        if !p.isEmpty { Keychain.set(p, for: account.id); password = "" }
                         syncing = true
                         Task { await store.sync(account); syncing = false }
                     } label: { Label(syncing ? "Syncing…" : "Sync Now", systemImage: "arrow.triangle.2.circlepath") }
@@ -218,8 +229,8 @@ struct CalendarEditView: View {
                     Button("Move \(calendar.events?.count ?? 0) events to \(t.name)") {
                         store.engine.moveEvents(from: calendar, to: t)
                         store.bump()
-                        if let a = t.account, a.kind.isRemote { Task { await store.sync(a) } }
-                        if let a = calendar.account, a.kind.isRemote { Task { await store.sync(a) } }
+                        if let a = t.account, a.kind.isRemote, !a.needsPassword { Task { await store.sync(a) } }
+                        if let a = calendar.account, a.kind.isRemote, !a.needsPassword { Task { await store.sync(a) } }
                         moveTarget = nil
                     }
                 }

@@ -76,6 +76,9 @@ final class Account {
     var allowSelfSigned: Bool = false
     var lastSync: Date?
     var lastError: String?
+    /// Set when the server rejected the saved login (or paused this device). Background sync then leaves
+    /// the account alone, so an old password can't keep hammering the server until the user fixes it.
+    var needsPassword: Bool = false
     var createdAt: Date = Date()
     @Relationship(deleteRule: .cascade, inverse: \CalendarSource.account) var calendars: [CalendarSource]? = []
 

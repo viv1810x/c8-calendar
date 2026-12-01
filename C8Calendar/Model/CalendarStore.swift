@@ -232,11 +232,13 @@ final class CalendarStore: ObservableObject {
         bump()
     }
 
-    func syncAll() async {
+    /// `manual` is a Sync Now tap or pull-to-refresh: it also retries accounts whose login was rejected.
+    /// Automatic syncs skip those until the password is changed.
+    func syncAll(manual: Bool = false) async {
         guard !isSyncing else { return }
         isSyncing = true
         defer { isSyncing = false }
-        for a in accounts where a.kind.isRemote { await engine.sync(a) }
+        for a in accounts where a.kind.isRemote && (manual || !a.needsPassword) { await engine.sync(a) }
         device.reload()
         bump()
     }

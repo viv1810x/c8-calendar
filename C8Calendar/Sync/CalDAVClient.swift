@@ -14,6 +14,7 @@ enum CalDAVError: LocalizedError {
     case notCalDAV
     case unauthorized
     case conflict
+    case rateLimited
 
     /// Shown when something answered but it isn't a calendar server (a website, a dashboard, a wrong port…).
     static let noServerHint = "No calendar server answered at this address. C8 Calendar needs a calendar server to sync with: "
@@ -29,6 +30,7 @@ enum CalDAVError: LocalizedError {
         case .notCalDAV: return CalDAVError.noServerHint
         case .unauthorized: return "The username or password was rejected. Nextcloud with two-step login needs an app password (Nextcloud → Settings → Security); iCloud needs an app-specific password from account.apple.com."
         case .conflict: return "The event changed on the server at the same time. The server's copy was kept."
+        case .rateLimited: return "Too many wrong sign-ins from this device, so the server is pausing it. Wait 10 minutes, check the password, and try again."
         }
     }
 }
@@ -72,6 +74,7 @@ final class CalDAVClient: NSObject, URLSessionTaskDelegate {
         guard let http = resp as? HTTPURLResponse else { throw CalDAVError.badURL }
         if http.statusCode == 401 || http.statusCode == 403 && method == "PROPFIND" { throw CalDAVError.unauthorized }
         if http.statusCode == 412 { throw CalDAVError.conflict }
+        if http.statusCode == 429 { throw CalDAVError.rateLimited }
         guard accept.contains(http.statusCode) else { throw CalDAVError.http(http.statusCode, url.path) }
         return (data, http)
     }
@@ -282,7 +285,12 @@ final class CalDAVClient: NSObject, URLSessionTaskDelegate {
             }
             return (.performDefaultHandling, nil)
         }
-        if method == NSURLAuthenticationMethodHTTPBasic || method == NSURLAuthenticationMethodHTTPDigest || method == NSURLAuthenticationMethodDefault {
+        // Basic logins already go out with every request; answering the challenge again would
+        // just send the same (rejected) password a second time and count twice against the server's limit.
+        if method == NSURLAuthenticationMethodHTTPBasic || method == NSURLAuthenticationMethodDefault {
+            return (.performDefaultHandling, nil)
+        }
+        if method == NSURLAuthenticationMethodHTTPDigest {
             // On a second failure let the 401 through so it becomes a clear "wrong password" error.
             guard challenge.previousFailureCount == 0, !username.isEmpty else { return (.performDefaultHandling, nil) }
             return (.useCredential, URLCredential(user: username, password: password, persistence: .forSession))

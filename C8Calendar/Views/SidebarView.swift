@@ -54,12 +54,12 @@ struct SidebarView: View {
                 }
             }
             Section {
-                Button { Task { await store.syncAll() } } label: { Label(store.isSyncing ? "Syncing…" : "Sync Now", systemImage: "arrow.triangle.2.circlepath") }
+                Button { Task { await store.syncAll(manual: true) } } label: { Label(store.isSyncing ? "Syncing…" : "Sync Now", systemImage: "arrow.triangle.2.circlepath") }
                     .disabled(store.isSyncing)
                 Button(action: onSettings) { Label("Settings & Accounts", systemImage: "gearshape") }
             }
         }
         .listStyle(.insetGrouped)
-        .refreshable { await store.syncAll() }
+        .refreshable { await store.syncAll(manual: true) }
     }
 }

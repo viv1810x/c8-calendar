@@ -34,6 +34,12 @@ func newDAVClient(user, pass string, allowSelfSigned bool) *davClient {
 
 var errUnauthorized = errors.New("the username or password was rejected (iCloud needs an app-specific password)")
 
+// errRateLimited: the server is pausing this device after too many wrong sign-ins (HTTP 429).
+var errRateLimited = errors.New("too many wrong sign-ins from this device; the server is pausing it")
+
+// loginStop reports errors where trying other addresses or requests would only make things worse.
+func loginStop(err error) bool { return err == errUnauthorized || err == errRateLimited }
+
 type davError struct {
 	Code int
 	URL  string
@@ -74,6 +80,9 @@ func (c *davClient) do(method, rawURL string, body []byte, hdr map[string]string
 		}
 		if res.StatusCode == 401 {
 			return res, data, errUnauthorized
+		}
+		if res.StatusCode == 429 {
+			return res, data, errRateLimited
 		}
 		return res, data, nil
 	}
@@ -118,7 +127,7 @@ func (c *davClient) homeSet(start string) (string, error) {
 	var lastErr error = errors.New("no CalDAV calendars were found at that address")
 	for _, s := range starts {
 		rs, base, err := c.propfind(s, "0", "<d:current-user-principal/><c:calendar-home-set/>")
-		if err == errUnauthorized {
+		if loginStop(err) {
 			return "", err
 		}
 		if err != nil {
@@ -225,7 +234,7 @@ func (c *davClient) objects(cal string) ([]remoteObject, error) {
 		more, err := c.multiget(cal, missing)
 		return append(out, more...), err
 	}
-	if err == errUnauthorized {
+	if loginStop(err) {
 		return nil, err
 	}
 	// Fallback for servers without calendar-query: list, then fetch.

@@ -46,6 +46,6 @@ struct AgendaView: View {
             }
             .padding(.bottom, 90)
         }
-        .refreshable { await store.syncAll() }
+        .refreshable { await store.syncAll(manual: true) }
     }
 }

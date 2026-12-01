@@ -196,6 +196,8 @@ func (b *bridge) connect(w http.ResponseWriter, r *http.Request, user, pass stri
 		code := 502
 		if errors.Is(err, errUnauthorized) {
 			code = 401
+		} else if errors.Is(err, errRateLimited) {
+			code = 429
 		}
 		jsonOut(w, code, map[string]string{"error": friendly(err)})
 		return
@@ -244,6 +246,8 @@ func (b *bridge) api(w http.ResponseWriter, r *http.Request, c *davClient, cfg d
 		var de *davError
 		if errors.Is(err, errUnauthorized) {
 			code = 401
+		} else if errors.Is(err, errRateLimited) {
+			code = 429
 		} else if errors.As(err, &de) && de.Code == 404 {
 			code = 404
 		}
@@ -368,9 +372,13 @@ const noServerHint = "No calendar server answered at this address. C8 Calendar n
 	"C8 Calendar Server (free, install it on any computer) or Nextcloud with its Calendar app (or iCloud / another CalDAV server). " +
 	"Check the address and port — C8 Calendar Server uses port 5232. Setup: github.com/viv1810x/c8-calendar"
 
+const rateLimitedMsg = "Too many wrong sign-ins from this device, so the server is pausing it. Wait 10 minutes, check the password, and try again."
+
 func friendly(err error) string {
 	var de *davError
 	switch {
+	case errors.Is(err, errRateLimited):
+		return rateLimitedMsg
 	case errors.Is(err, errUnauthorized):
 		return "The username or password was rejected. Nextcloud with two-step login needs an app password (Settings → Security), and iCloud needs an app-specific password from account.apple.com."
 	case errors.As(err, &de) && (de.Code == 400 || de.Code == 404 || de.Code == 405 || de.Code == 501):
