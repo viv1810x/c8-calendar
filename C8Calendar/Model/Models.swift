@@ -111,7 +111,14 @@ final class EventResource {
 
     func refreshIndex() {
         let s = EventSeries(ics: ics)
-        guard let m = s.master else { return }
+        guard let m = s.master else {
+            // Only edited occurrences (no master): index by their span so they still show up.
+            guard let first = s.overrides.min(by: { $0.start < $1.start }) else { return }
+            uid = first.uid; title = first.title; start = first.start; isAllDay = first.allDay
+            isRecurring = true
+            end = s.overrides.map(\.end).max() ?? first.end
+            return
+        }
         uid = m.uid; title = m.title; start = m.start; isAllDay = m.allDay
         isRecurring = m.rrule != nil || !s.overrides.isEmpty
         // For recurring events the index end is "forever" so range queries always include them.

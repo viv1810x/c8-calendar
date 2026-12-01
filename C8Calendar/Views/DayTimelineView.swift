@@ -4,7 +4,7 @@ struct DayTimelineView: View {
     @EnvironmentObject var store: CalendarStore
     @EnvironmentObject var settings: AppSettings
     @EnvironmentObject var device: DeviceCalendars
-    @Environment(\.horizontalSizeClass) private var hSize
+    @Environment(\.dayPanel) private var dayPanel
     let days: Int
     var onOpen: (Occurrence) -> Void
     var onNew: (Date) -> Void
@@ -67,7 +67,7 @@ struct DayTimelineView: View {
                 .simultaneousGesture(MagnificationGesture().updating($pinch) { v, s, _ in s = v }
                     .onEnded { v in settings.hourHeight = Double(min(140, max(30, CGFloat(settings.hourHeight) * v))) })
                 .onAppear { proxy.scrollTo(scrollHour(cal), anchor: .top) }
-                .onChange(of: store.selectedDate) { _, _ in if !showDayList { proxy.scrollTo(scrollHour(cal), anchor: .top) } }
+                .onChange(of: store.selectedDate) { _, _ in if !dayListOn { proxy.scrollTo(scrollHour(cal), anchor: .top) } }
             }
             if showDayList {
                 Divider()
@@ -78,8 +78,9 @@ struct DayTimelineView: View {
         }
     }
 
-    /// iPhone week view: list of the selected day's events under the timeline.
-    private var showDayList: Bool { days > 1 && hSize != .regular && settings.showDayListInWeek }
+    /// Week view picks a day for the day list (under the timeline, or the side panel on wide screens).
+    private var dayListOn: Bool { days > 1 && settings.showDayListInWeek }
+    private var showDayList: Bool { dayListOn && dayPanel == .bottom }
 
     private func hourGrid(_ dates: [Date], _ cal: Calendar) -> some View {
         VStack(spacing: 0) {
@@ -124,20 +125,20 @@ struct DayTimelineView: View {
                         .foregroundStyle(today ? .white : .primary)
                         .frame(width: 28, height: 28).background(Circle().fill(today ? settings.accent : .clear))
                         .overlay {
-                            if showDayList && !today && cal.isDate(d, inSameDayAs: store.selectedDate) {
+                            if dayListOn && !today && cal.isDate(d, inSameDayAs: store.selectedDate) {
                                 Circle().stroke(settings.accent, lineWidth: 2)
                             }
                         }
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 2)
-                .background(showDayList && cal.isDate(d, inSameDayAs: store.selectedDate) ? settings.accent.opacity(0.10) : .clear,
+                .background(dayListOn && cal.isDate(d, inSameDayAs: store.selectedDate) ? settings.accent.opacity(0.10) : .clear,
                             in: RoundedRectangle(cornerRadius: 8))
                 .contentShape(Rectangle())
                 // Double-tap opens the day; single tap picks it for the list below (or opens it if the list is off).
                 .onTapGesture(count: 2) { store.selectedDate = d; withAnimation(.snappy) { store.mode = .day } }
                 .onTapGesture {
-                    if showDayList { withAnimation(.snappy(duration: 0.2)) { store.selectedDate = d } }
+                    if dayListOn { withAnimation(.snappy(duration: 0.2)) { store.selectedDate = d } }
                     else { store.selectedDate = d; withAnimation(.snappy) { store.mode = .day } }
                 }
             }

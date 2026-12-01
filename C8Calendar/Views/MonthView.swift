@@ -5,6 +5,7 @@ struct MonthView: View {
     @EnvironmentObject var settings: AppSettings
     @EnvironmentObject var device: DeviceCalendars
     @Environment(\.horizontalSizeClass) private var hSize
+    @Environment(\.dayPanel) private var dayPanel
     var onOpen: (Occurrence) -> Void
     var onNew: (Date) -> Void
 
@@ -14,7 +15,7 @@ struct MonthView: View {
         let range = DateInterval(start: weeks.first!.first!, end: cal.date(byAdding: .day, value: 1, to: weeks.last!.last!)!)
         let occ = store.occurrences(in: range)
         let compact = hSize != .regular
-        let showList = compact && settings.showDayListInMonth
+        let showList = dayPanel == .bottom && settings.showDayListInMonth
 
         VStack(spacing: 0) {
             weekdayHeader(cal)
@@ -105,9 +106,11 @@ private struct DayCell: View {
                 .background(Circle().fill(isToday ? settings.accent : .clear))
                 .frame(maxWidth: compact ? .infinity : nil, alignment: compact ? .center : .leading)
                 .padding(.top, 2)
-            let shown = events.count > maxChips ? max(0, maxChips - 1) : maxChips
+            // With room for one line only, show the first event and put "+N" beside the day number.
+            let tight = maxChips == 1 && events.count > 1
+            let shown = tight ? 1 : (events.count > maxChips ? max(0, maxChips - 1) : maxChips)
             ForEach(events.prefix(shown)) { e in EventChip(event: e, compact: compact, showTime: settings.showEventTimesInMonth) }
-            if events.count > maxChips && maxChips > 0 {
+            if events.count > maxChips && maxChips > 1 {
                 Text("+\(events.count - shown)").font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary).padding(.leading, 3)
             } else if maxChips == 0 && !events.isEmpty {
                 HStack(spacing: 2) { ForEach(events.prefix(4)) { Circle().fill($0.color).frame(width: 5, height: 5) } }.frame(maxWidth: .infinity)
@@ -116,6 +119,11 @@ private struct DayCell: View {
         }
         .padding(.horizontal, 2)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .overlay(alignment: .topTrailing) {
+            if maxChips == 1 && events.count > 1 {
+                Text("+\(events.count - 1)").font(.system(size: 9, weight: .bold)).foregroundStyle(.secondary).padding(.top, 4).padding(.trailing, 3)
+            }
+        }
         .background(background)
         .overlay(alignment: .leading) { Rectangle().fill(Color(.separator).opacity(0.35)).frame(width: 0.5) }
         .accessibilityElement(children: .combine)
@@ -192,9 +200,16 @@ struct EventRow: View {
             RoundedRectangle(cornerRadius: 2).fill(event.color).frame(width: 4)
             VStack(alignment: .leading, spacing: 2) {
                 Text(event.displayTitle).font(settings.font(16, .medium)).foregroundStyle(.primary).lineLimit(2)
-                HStack(spacing: 6) {
-                    Text(timeText).monospacedDigit()
-                    if !event.location.isEmpty { Text("·"); Text(event.location).lineLimit(1) }
+                // Time and place on one line when they fit, otherwise stacked (narrow side panel, big text).
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) {
+                        Text(timeText).monospacedDigit().fixedSize()
+                        if !event.location.isEmpty { Text("·"); Text(event.location).lineLimit(1).fixedSize() }
+                    }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(timeText).monospacedDigit().lineLimit(1)
+                        if !event.location.isEmpty { Text(event.location).lineLimit(1) }
+                    }
                 }
                 .font(settings.font(13)).foregroundStyle(.secondary)
             }

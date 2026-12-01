@@ -17,7 +17,14 @@ final class SyncEngine {
         let client = client(for: account)
         do {
             try await refreshCalendars(account, client: client, base: base)
+            // Deletions first, everywhere: a moved event's old copy must be gone before the new one is uploaded
+            // (iCloud and others reject the same UID twice).
+            var deleted = Set<UUID>()
             for cal in account.sortedCalendars where cal.remoteURL != nil {
+                if try await pushDeletes(cal, client: client) { deleted.insert(cal.id) }
+            }
+            for cal in account.sortedCalendars where cal.remoteURL != nil {
+                if deleted.contains(cal.id) { cal.ctag = nil } // force a pull
                 try await sync(cal, client: client)
             }
             account.lastSync = Date()
@@ -49,6 +56,20 @@ final class SyncEngine {
         for (_, c) in existing where !(c.events ?? []).contains(where: { $0.needsUpload }) {
             context.delete(c)
         }
+    }
+
+    /// Sends pending deletions for one calendar. Returns true if anything was deleted.
+    @discardableResult
+    func pushDeletes(_ cal: CalendarSource, client: CalDAVClient) async throws -> Bool {
+        var any = false
+        for ev in cal.events ?? [] where ev.pendingDelete {
+            if let u = ev.remoteURL.flatMap(URL.init(string:)) {
+                do { try await client.delete(u, etag: ev.etag) }
+                catch CalDAVError.conflict { ev.pendingDelete = false; ev.etag = nil; continue } // changed remotely: pull restores it
+            }
+            context.delete(ev); any = true
+        }
+        return any
     }
 
     func sync(_ cal: CalendarSource, client: CalDAVClient) async throws {

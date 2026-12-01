@@ -11,16 +11,31 @@ struct RootView: View {
     @State private var detail: Occurrence?
     @State private var dragOffset: CGFloat = 0
     @State private var debugAdd: AccountKind?
+    #if DEBUG
+    static let forceWide = UserDefaults.standard.bool(forKey: "testWide")
+    #else
+    static let forceWide = false
+    #endif
 
     var body: some View {
-        HStack(spacing: 0) {
-            if hSize == .regular {
-                SidebarView(onSettings: { showSettings = true })
-                    .frame(width: 280)
-                    .background(Color(.secondarySystemBackground))
-                Divider()
+        GeometryReader { geo in
+            let wide = hSize == .regular && (geo.size.width >= 1080 || Self.forceWide)
+            let panel: DayPanel = wide ? .side : .bottom
+            HStack(spacing: 0) {
+                if hSize == .regular {
+                    SidebarView(onSettings: { showSettings = true })
+                        .frame(width: geo.size.width >= 900 ? 280 : 250)
+                        .background(Color(.secondarySystemBackground))
+                    Divider()
+                }
+                main
+                if wide && settings.showsDayList(for: store.mode) {
+                    Divider()
+                    SideDayPanel(onOpen: { detail = $0 }, onNew: { editing = .new(start: $0) })
+                        .frame(width: min(340, geo.size.width * 0.26))
+                }
             }
-            main
+            .environment(\.dayPanel, panel)
         }
         .tint(settings.accent)
         .preferredColorScheme(settings.theme.scheme)
@@ -117,7 +132,16 @@ struct RootView: View {
                 Button { showSettings = true } label: { Image(systemName: "gearshape").font(.title3) }.accessibilityLabel("Settings")
             }
         }
-        .background { Button("") { editing = .new(start: suggestedStart()) }.keyboardShortcut("n", modifiers: .command).hidden() }
+        .background {
+            // Keyboard shortcuts (Mac, iPad with keyboard): ⌘N new event, ⌘1–4 switch views.
+            Group {
+                Button("") { editing = .new(start: suggestedStart()) }.keyboardShortcut("n", modifiers: .command)
+                ForEach(Array(ViewMode.allCases.enumerated()), id: \.offset) { i, m in
+                    Button("") { withAnimation(.snappy) { store.mode = m } }.keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
+                }
+            }
+            .hidden()
+        }
         .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 6)
     }
 

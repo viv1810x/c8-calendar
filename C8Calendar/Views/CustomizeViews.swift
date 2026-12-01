@@ -34,8 +34,8 @@ struct AppearanceSettingsView: View {
                 Toggle("Shade weekends", isOn: $settings.shadeWeekends)
                 Toggle("Show week numbers", isOn: $settings.showWeekNumbers)
                 Toggle("Show event times", isOn: $settings.showEventTimesInMonth)
-                Toggle("Show day's events below month (iPhone)", isOn: $settings.showDayListInMonth)
-                Toggle("Show day's events below week (iPhone)", isOn: $settings.showDayListInWeek)
+                Toggle("Show the day's events with Month", isOn: $settings.showDayListInMonth)
+                Toggle("Show the day's events with Week", isOn: $settings.showDayListInWeek)
             }
             Section { Button("Reset Appearance", role: .destructive) { settings.resetAppearance() } }
         }
