@@ -18,8 +18,16 @@ Server/  (C8 Calendar Server — the self-hosted calendar everything syncs with)
   docker-compose.yml, Dockerfile   Docker option (needs the Go sources next to the Dockerfile)
   README.md                        Full server instructions.
 
-Not in this folder yet:
-  Windows and Linux desktop apps — they're built by the GitHub release workflow (they need Windows/Linux to compile).
+Windows/
+  C8-Calendar-1.0.0-windows-setup.exe     Installer (Start menu shortcut, updates itself). SmartScreen: More info → Run anyway.
+  C8-Calendar-1.0.0-windows-portable.zip  No install: unzip and run "C8 Calendar.exe".
+Linux/
+  c8-calendar_1.0.0_amd64.deb             Ubuntu/Debian/Mint: sudo apt install ./c8-calendar_1.0.0_amd64.deb
+  C8-Calendar-1.0.0-linux-amd64.tar.gz    Any distro: unpack and run c8-calendar (needs libwebkit2gtk-4.1).
+
+The same files are on GitHub:  https://github.com/viv1810x/c8-calendar/releases   (apps)
+                                https://github.com/viv1810x/c8-calendar-server/releases   (server)
+The Mac, Windows and Linux apps check those releases for updates.
 
 New in this build: optional Special Calendars (Settings → Special Calendars, all off by default with Select All):
 moon phases, full moon names, super/micromoons, eclipses, equinoxes/solstices, meteor showers, perihelion/aphelion,
