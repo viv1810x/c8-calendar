@@ -1,0 +1,126 @@
+# Builds the C8 Calendar apps for Mac, Windows and Linux and publishes them as a GitHub Release.
+#
+#   git tag apps-v1.0.0 && git push --tags        (or run it by hand from the Actions tab)
+#
+# Downloads go to a public repository so anyone can get them while this source repo can stay private:
+#   Settings → Secrets and variables → Actions
+#     variable PUBLIC_REPO        e.g. yourname/c8-calendar      (leave unset to publish in this repo)
+#     secret   PUBLIC_REPO_TOKEN  a token with "contents: write" on that repo
+# Optional, to sign and notarize the Mac app (removes the "unidentified developer" step):
+#     secrets MAC_CERT_P12 (base64), MAC_CERT_PASSWORD, MAC_SIGN_IDENTITY, NOTARY_APPLE_ID, NOTARY_TEAM_ID, NOTARY_PASSWORD
+name: release-apps
+
+on:
+  push:
+    tags: ["apps-v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (e.g. 1.0.0)"
+        required: true
+        default: "1.0.0"
+
+permissions:
+  contents: write
+
+env:
+  VERSION: ${{ inputs.version || '' }}
+
+jobs:
+  mac:
+    runs-on: macos-15
+    env:
+      HAS_MAC_CERT: ${{ secrets.MAC_CERT_P12 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version
+        run: echo "VERSION=${VERSION:-${GITHUB_REF_NAME#apps-v}}" >> "$GITHUB_ENV"
+      - run: brew install xcodegen
+      - name: Import signing certificate (optional)
+        if: env.HAS_MAC_CERT == 'true'
+        env:
+          MAC_CERT: ${{ secrets.MAC_CERT_P12 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+        run: |
+          echo "$MAC_CERT" | base64 --decode > cert.p12
+          security create-keychain -p ci build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p ci build.keychain
+          security import cert.p12 -k build.keychain -P "$MAC_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k ci build.keychain
+      - name: Build Mac app (DMG)
+        env:
+          MAC_SIGN_IDENTITY: ${{ secrets.MAC_SIGN_IDENTITY }}
+          NOTARY_APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
+          NOTARY_TEAM_ID: ${{ secrets.NOTARY_TEAM_ID }}
+          NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
+        run: tools/make-mac-dmg.sh "$VERSION"
+      - uses: actions/upload-artifact@v4
+        with: { name: mac, path: dist/*.dmg }
+
+  windows:
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.24" }
+      - name: Version
+        run: echo "VERSION=${VERSION:-${GITHUB_REF_NAME#apps-v}}" >> "$GITHUB_ENV"
+      - name: C compiler for the window library
+        run: where gcc || choco install mingw -y --no-progress
+      - name: Build
+        working-directory: Desktop
+        run: |
+          rm -rf web && cp -R ../Server/web web && mkdir -p dist
+          CGO_ENABLED=1 go build -trimpath -ldflags="-s -w -H windowsgui -X main.version=$VERSION" -o dist/c8-calendar-windows-amd64.exe .
+      - name: Installer
+        working-directory: Desktop/packaging
+        run: |
+          choco install innosetup -y --no-progress
+          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" windows-installer.iss
+      - name: Portable zip
+        working-directory: Desktop
+        run: |
+          mkdir -p portable && cp dist/c8-calendar-windows-amd64.exe "portable/C8 Calendar.exe"
+          7z a "dist/C8-Calendar-$VERSION-windows-portable.zip" ./portable/*
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: "Desktop/dist/*.exe\nDesktop/dist/*.zip" }
+
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.24" }
+      - name: Version
+        run: echo "VERSION=${VERSION:-${GITHUB_REF_NAME#apps-v}}" >> "$GITHUB_ENV"
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
+      - name: Build
+        run: Desktop/build.sh
+      - name: Package (.deb + .tar.gz)
+        run: Desktop/packaging/make-deb.sh "$VERSION"
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: "Desktop/dist/*.deb\nDesktop/dist/*.tar.gz" }
+
+  release:
+    needs: [mac, windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - name: Version
+        run: echo "VERSION=${VERSION:-${GITHUB_REF_NAME#apps-v}}" >> "$GITHUB_ENV"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN || github.token }}
+          REPO: ${{ vars.PUBLIC_REPO || github.repository }}
+        run: |
+          ls -la out
+          # the portable Windows exe is inside the zip; publish installers/archives only
+          rm -f out/c8-calendar-windows-amd64.exe
+          (cd out && sha256sum * > SHA256SUMS)
+          gh release view "apps-v$VERSION" --repo "$REPO" >/dev/null 2>&1 || \
+            gh release create "apps-v$VERSION" --repo "$REPO" --title "C8 Calendar $VERSION" \
+              --notes "C8 Calendar for Mac (.dmg), Windows (installer or portable .zip) and Linux (.deb or .tar.gz). Sign in with the same account as your iPhone: C8 Calendar Server, Nextcloud, iCloud or any CalDAV server."
+          gh release upload "apps-v$VERSION" out/* --repo "$REPO" --clobber

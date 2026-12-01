@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=C8 Calendar
+GenericName=Calendar
+Comment=Your calendar, synced with C8 Calendar on iPhone, iPad, Mac and Apple Watch
+Exec=c8-calendar
+Icon=c8-calendar
+Terminal=false
+Categories=Office;Calendar;
+Keywords=calendar;events;caldav;nextcloud;icloud;
+StartupWMClass=c8-calendar
