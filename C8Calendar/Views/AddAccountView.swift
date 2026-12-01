@@ -191,8 +191,11 @@ struct AddAccountView: View {
     private func save() {
         let acc = Account(name: name.isEmpty ? defaultName : name, kind: kind, serverURL: normalizedURL,
                           username: cleanUser, allowSelfSigned: allowSelfSigned)
+        guard Keychain.set(cleanPassword, for: acc.id) else {
+            error = "This device wouldn't let C8 Calendar save the password in the Keychain, so sync can't sign in. Restart the device and try again."
+            return
+        }
         store.context.insert(acc)
-        Keychain.set(cleanPassword, for: acc.id)
         store.save()
         Task { await store.sync(acc) }
         dismiss()
