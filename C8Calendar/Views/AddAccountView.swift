@@ -141,33 +141,32 @@ struct AddAccountView: View {
         }
     }
 
-    private var normalizedURL: String {
-        var u = (kind == .icloud ? AccountKind.icloud.defaultURL : url).trimmingCharacters(in: .whitespaces)
-        if !u.isEmpty && !u.contains("://") {
-            // C8 Calendar Server usually runs on a home network over plain HTTP on port 5232.
-            if kind == .c8server {
-                u = "http://" + u
-                if let c = URLComponents(string: u), c.port == nil, let host = c.host, !host.contains(".ts.net") { u = u.replacingOccurrences(of: host, with: host + ":5232") }
-            } else { u = "https://" + u }
-        }
-        if kind == .nextcloud, !u.contains("/remote.php") {
-            u = u.hasSuffix("/") ? u + "remote.php/dav/" : u + "/remote.php/dav/"
-        }
-        return u
-    }
+    /// The address that worked when connecting (may differ from what was typed, e.g. http instead of https).
+    @State private var workingURL: String?
+
+    private var normalizedURL: String { workingURL ?? kind.candidateURLs(typed: url).first ?? "" }
 
     private func connect() {
         error = nil
-        guard let base = URL(string: normalizedURL), base.host != nil else { error = CalDAVError.badURL.localizedDescription; return }
+        let candidates = kind.candidateURLs(typed: url)
+        guard !candidates.isEmpty, candidates.allSatisfy({ URL(string: $0)?.host != nil }) else { error = CalDAVError.badURL.localizedDescription; return }
         busy = true
         Task {
-            do {
-                let client = CalDAVClient(username: username, password: password, allowSelfSigned: allowSelfSigned)
-                found = try await client.discover(base)
-                if found.isEmpty { error = CalDAVError.notCalDAV.localizedDescription }
-            } catch {
-                self.error = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            let client = CalDAVClient(username: username, password: password, allowSelfSigned: allowSelfSigned)
+            var lastError: Error = CalDAVError.notCalDAV
+            for candidate in candidates {
+                do {
+                    let cals = try await client.discover(URL(string: candidate)!)
+                    if !cals.isEmpty { found = cals; workingURL = candidate; error = nil; busy = false; return }
+                } catch CalDAVError.unauthorized {
+                    lastError = CalDAVError.unauthorized // the server answered: no point trying other addresses
+                    break
+                } catch {
+                    lastError = error
+                }
             }
+            let msg = (lastError as? LocalizedError)?.errorDescription ?? lastError.localizedDescription
+            self.error = candidates.count > 1 && !(lastError is CalDAVError) ? "\(msg) (tried \(candidates.joined(separator: " and ")))" : msg
             busy = false
         }
     }

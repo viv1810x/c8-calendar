@@ -65,6 +65,10 @@ func (c *davClient) do(method, rawURL string, body []byte, hdr map[string]string
 			if err != nil {
 				return nil, nil, err
 			}
+			// Some servers (Nextcloud behind a proxy) redirect https://host:port to http://host:port; stay on https.
+			if cur := res.Request.URL; cur.Scheme == "https" && next.Scheme == "http" && cur.Host == next.Host {
+				next.Scheme = "https"
+			}
 			u = next.String()
 			continue
 		}

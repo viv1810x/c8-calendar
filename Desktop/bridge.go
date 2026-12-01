@@ -367,7 +367,7 @@ func friendly(err error) string {
 	var de *davError
 	switch {
 	case errors.Is(err, errUnauthorized):
-		return "The username or password was rejected. iCloud needs an app-specific password from account.apple.com."
+		return "The username or password was rejected. Nextcloud with two-step login needs an app password (Settings → Security), and iCloud needs an app-specific password from account.apple.com."
 	case errors.As(err, &de):
 		return "The server answered " + http.StatusText(de.Code) + ". Check the address."
 	default:

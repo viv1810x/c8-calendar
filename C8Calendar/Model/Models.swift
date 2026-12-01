@@ -34,6 +34,30 @@ enum AccountKind: String, Codable, CaseIterable, Identifiable {
         }
     }
     var isRemote: Bool { self != .local }
+
+    /// Addresses to try for what someone typed, best first. Without "http(s)://" we try https and then http,
+    /// because home servers often run plain http on a custom port (e.g. Nextcloud on 192.168.1.10:8080).
+    func candidateURLs(typed: String) -> [String] {
+        if self == .icloud { return [AccountKind.icloud.defaultURL] }
+        let t = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty else { return [] }
+        var bases: [String]
+        if t.contains("://") {
+            bases = [t]
+        } else if self == .c8server {
+            var u = "http://" + t
+            if let c = URLComponents(string: u), c.port == nil, let host = c.host, !host.contains(".ts.net") {
+                u = u.replacingOccurrences(of: host, with: host + ":5232")
+            }
+            bases = [u, "https://" + t]
+        } else {
+            bases = ["https://" + t, "http://" + t]
+        }
+        if self == .nextcloud {
+            bases = bases.map { $0.contains("/remote.php") ? $0 : ($0.hasSuffix("/") ? $0 + "remote.php/dav/" : $0 + "/remote.php/dav/") }
+        }
+        return bases
+    }
     var defaultURL: String {
         switch self {
         case .icloud: return "https://caldav.icloud.com/"

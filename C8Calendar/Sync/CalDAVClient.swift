@@ -20,7 +20,7 @@ enum CalDAVError: LocalizedError {
         case .http(let code, let url): return "The server answered \(code) for \(url)."
         case .badURL: return "That server address doesn't look right."
         case .notCalDAV: return "No CalDAV calendars were found at that address. Check the URL (for Nextcloud it ends in /remote.php/dav)."
-        case .unauthorized: return "The username or password was rejected. iCloud needs an app-specific password from account.apple.com."
+        case .unauthorized: return "The username or password was rejected. Nextcloud with two-step login needs an app password (Nextcloud → Settings → Security); iCloud needs an app-specific password from account.apple.com."
         case .conflict: return "The event changed on the server at the same time. The server's copy was kept."
         }
     }
@@ -253,7 +253,14 @@ final class CalDAVClient: NSObject, URLSessionTaskDelegate {
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest) async -> URLRequest? {
         // Keep the WebDAV method, body and headers across redirects (e.g. /.well-known/caldav → /remote.php/dav).
-        guard let original = task.originalRequest, let newURL = request.url else { return request }
+        guard let original = task.originalRequest, var newURL = request.url else { return request }
+        // Some servers (Nextcloud behind a proxy, for one) redirect https://host:port to http://host:port.
+        // Plain http on an https port can't work, so stay on https.
+        if let from = original.url, from.scheme == "https", newURL.scheme == "http", from.host == newURL.host, from.port == newURL.port,
+           var c = URLComponents(url: newURL, resolvingAgainstBaseURL: false) {
+            c.scheme = "https"
+            newURL = c.url ?? newURL
+        }
         var r = original
         r.url = newURL
         return r

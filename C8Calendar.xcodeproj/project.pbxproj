@@ -49,6 +49,7 @@
 		EA4674986A9AEC73F6D0CC44 /* Astronomy.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB29A3C9BD45AB336828A099 /* Astronomy.swift */; };
 		EB75B2311E891D8A24F7910E /* XMLTree.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E1C1553799DF8A7426F3B8 /* XMLTree.swift */; };
 		F35EDB645F0C38DBB6E98DC8 /* DayPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09D7C94366C13DCBD9BAB78F /* DayPanel.swift */; };
+		F3A2713D98ECB892D7575C75 /* ServerAddressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83E4E462EF6DEFF75669E133 /* ServerAddressTests.swift */; };
 		F9C422A5646C242F1680AD63 /* MonthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 645DCA4566A40766C469D63D /* MonthView.swift */; };
 		FD0917EF2B26E60B7DED780F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 156717B823C8CF610D5EEBB0 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
@@ -111,6 +112,7 @@
 		777A729C0BFD237BD6BAD050 /* DeviceCalendars.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCalendars.swift; sourceTree = "<group>"; };
 		792A9F99B0BA67FF201A6643 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		8268FD4DBE54289A3E2C9CD8 /* MacUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacUpdater.swift; sourceTree = "<group>"; };
+		83E4E462EF6DEFF75669E133 /* ServerAddressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerAddressTests.swift; sourceTree = "<group>"; };
 		8B7DDFABE3BFA78A4892FB50 /* ColorHex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorHex.swift; sourceTree = "<group>"; };
 		8E723BD35352BF798CF61D45 /* C8CalendarApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = C8CalendarApp.swift; sourceTree = "<group>"; };
 		8F960525DDFDED46864BD331 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -252,6 +254,7 @@
 				F917F03FAC938BC9ED23957C /* AstronomyTests.swift */,
 				725AE90E2A9C9E575F7E09D3 /* CalDAVIntegrationTests.swift */,
 				73FFE5E76457C376663FD860 /* ICSTests.swift */,
+				83E4E462EF6DEFF75669E133 /* ServerAddressTests.swift */,
 			);
 			path = C8CalendarTests;
 			sourceTree = "<group>";
@@ -386,6 +389,7 @@
 				BD244CCE19CF27F1F55A9A58 /* AstronomyTests.swift in Sources */,
 				35ABCD44214FA7952F428E06 /* CalDAVIntegrationTests.swift in Sources */,
 				A9D300B570EAB3B01261C390 /* ICSTests.swift in Sources */,
+				F3A2713D98ECB892D7575C75 /* ServerAddressTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
