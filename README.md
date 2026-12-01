@@ -1,6 +1,8 @@
 # C8 Calendar
 
-A clean, Business-Calendar-style calendar for **iPhone, iPad, Mac (Catalyst) and Apple Watch**.
+A clean, Business-Calendar-style calendar for **iPhone, iPad, iPhone Duo, Mac (Catalyst), Apple Watch, and
+Windows / Linux / any browser** (the web app built into C8 Calendar Server). Sign every device into the same
+C8 Calendar Server account and they all share one calendar.
 
 ## Where events live
 | Option | How |

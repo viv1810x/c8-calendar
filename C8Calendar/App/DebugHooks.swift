@@ -18,6 +18,22 @@ enum DebugHooks {
             Keychain.set(d.string(forKey: "testPass") ?? "", for: a.id)
             store.save()
         }
+        // -testAddEvent "Title": after syncing, add an event (today 5 PM) to the first server calendar.
+        if let title = d.string(forKey: "testAddEvent") {
+            Task {
+                // The launch sync may already be running; wait until the server calendars have arrived.
+                var cal: CalendarSource?
+                for _ in 0..<40 where cal == nil {
+                    await store.syncAll()
+                    cal = store.writableCalendars.first(where: { $0.isRemote })
+                    if cal == nil { try? await Task.sleep(for: .milliseconds(500)) }
+                }
+                guard let cal else { return }
+                let s = Calendar.current.date(bySettingHour: 17, minute: 0, second: 0, of: Date())!
+                store.save(EventDraft(data: VEventData(title: title, location: "Main St Dental", start: s, end: s.addingTimeInterval(3600)),
+                                      target: .stored(cal.id), resourceID: nil, deviceEventID: nil))
+            }
+        }
     }
 
     static func seed(_ store: CalendarStore) {
