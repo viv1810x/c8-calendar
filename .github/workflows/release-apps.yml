@@ -31,7 +31,8 @@ env:
 
 jobs:
   mac:
-    runs-on: macos-15
+    runs-on: macos-latest
+    timeout-minutes: 60
     env:
       HAS_MAC_CERT: ${{ secrets.MAC_CERT_P12 != '' }}
     steps:
