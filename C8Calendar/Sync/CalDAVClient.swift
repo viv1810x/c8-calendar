@@ -15,11 +15,18 @@ enum CalDAVError: LocalizedError {
     case unauthorized
     case conflict
 
+    /// Shown when something answered but it isn't a calendar server (a website, a dashboard, a wrong port…).
+    static let noServerHint = "No calendar server answered at this address. C8 Calendar needs a calendar server to sync with: "
+        + "C8 Calendar Server (free, install it on any computer) or Nextcloud with its Calendar app (or iCloud / another CalDAV server). "
+        + "Check the address and port — C8 Calendar Server uses port 5232. Setup: github.com/viv1810x/c8-calendar"
+
     var errorDescription: String? {
         switch self {
-        case .http(let code, let url): return "The server answered \(code) for \(url)."
+        case .http(let code, let url):
+            if [400, 404, 405, 501].contains(code) { return CalDAVError.noServerHint }
+            return "The server answered \(code) for \(url)."
         case .badURL: return "That server address doesn't look right."
-        case .notCalDAV: return "No CalDAV calendars were found at that address. Check the URL (for Nextcloud it ends in /remote.php/dav)."
+        case .notCalDAV: return CalDAVError.noServerHint
         case .unauthorized: return "The username or password was rejected. Nextcloud with two-step login needs an app password (Nextcloud → Settings → Security); iCloud needs an app-specific password from account.apple.com."
         case .conflict: return "The event changed on the server at the same time. The server's copy was kept."
         }

@@ -165,7 +165,9 @@ struct AddAccountView: View {
                     lastError = error
                 }
             }
-            let msg = (lastError as? LocalizedError)?.errorDescription ?? lastError.localizedDescription
+            let msg = lastError is URLError
+                ? "Nothing answered at that address. Make sure your calendar server (C8 Calendar Server or Nextcloud) is running there, and check the address and port (C8 Calendar Server uses 5232)."
+                : ((lastError as? LocalizedError)?.errorDescription ?? lastError.localizedDescription)
             self.error = candidates.count > 1 && !(lastError is CalDAVError) ? "\(msg) (tried \(candidates.joined(separator: " and ")))" : msg
             busy = false
         }

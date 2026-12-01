@@ -1,8 +1,39 @@
 # C8 Calendar
 
 A clean, Business-Calendar-style calendar for **iPhone, iPad, iPhone Duo, Mac, Apple Watch, Windows and Linux**
-(plus a browser version built into C8 Calendar Server). Sign every device into the same account (C8 Calendar
-Server, Nextcloud, iCloud or any CalDAV server) and they all share one calendar.
+(plus a browser version built into C8 Calendar Server). Sign every device into the same account and they all share one calendar.
+
+## ⚠️ What you need: a calendar server
+
+C8 Calendar is the app. **To sync between your devices it needs a calendar server to connect to** — the app
+doesn't include one. Pick one:
+
+| Calendar server | What to do |
+|---|---|
+| **C8 Calendar Server** (recommended, free) | Install it on any computer that stays on — home server, Raspberry Pi, NAS, Mac or VPS. One line: `curl -fsSL https://raw.githubusercontent.com/viv1810x/c8-calendar-server/HEAD/get.sh \| sh`, or Docker. → [c8-calendar-server](https://github.com/viv1810x/c8-calendar-server) |
+| **Nextcloud** | Already have one? Make sure the **Calendar** app is enabled (Nextcloud → Apps), then sign in with an app password. |
+| **iCloud** | Sign in with your Apple ID and an app-specific password from account.apple.com. |
+| **Other CalDAV** | Radicale, Baïkal, SOGo, Synology, Fastmail, Zimbra, company servers. |
+
+Without a server you can still use **On My Device** calendars, but they stay on that one device.
+
+## Download
+- **Mac, Windows, Linux:** [Releases](https://github.com/viv1810x/c8-calendar/releases/latest) — `.dmg` · installer or portable `.zip` · `.deb` or `.tar.gz`. They update themselves.
+- **iPhone, iPad, Apple Watch:** App Store (coming soon).
+
+## Quick start
+1. Set up a calendar server (above). C8 Calendar Server prints its address, a username and a password when it starts.
+2. In the app: **Settings → Add Account** → choose **C8 Calendar Server** (or Nextcloud / iCloud / CalDAV).
+3. Enter the address — e.g. `192.168.1.10` for C8 Calendar Server (`http://` and port `5232` are added for you) or
+   `192.168.1.10:8080` for Nextcloud — plus the username and password. Do the same on every device.
+
+## Troubleshooting
+| Message | Meaning |
+|---|---|
+| **404 / “No calendar server answered at this address”** | Something answered, but it isn't a calendar server (often a website or dashboard on that port). Check you installed C8 Calendar Server or enabled Nextcloud's Calendar app, and that the address/port is right (C8 Calendar Server: **5232**). |
+| **“Nothing answered at that address”** | No server running there, wrong port, or your device can't reach it (on another network? turn on Tailscale/VPN). |
+| **“The username or password was rejected”** | Wrong login. Nextcloud with two-step login and iCloud need an **app password**. |
+
 How each platform is built and published: [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
 
 ## Where events live

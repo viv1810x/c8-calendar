@@ -22,7 +22,7 @@ struct SettingsView: View {
                         }
                     } label: { Label("Add Account", systemImage: "plus.circle.fill") }
                 } header: { Text("Accounts") } footer: {
-                    Text("Events in “On This Device” never leave this device. Server accounts sync both ways with CalDAV.")
+                    Text("Events in “On This Device” never leave this device. To sync between your devices you need a calendar server: C8 Calendar Server (free, install it on a home server or any computer) or Nextcloud with its Calendar app — or iCloud / another CalDAV server.")
                 }
 
                 Section {

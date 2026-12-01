@@ -363,17 +363,26 @@ func (b *bridge) api(w http.ResponseWriter, r *http.Request, c *davClient, cfg d
 	}
 }
 
+// Shown when something answered but it isn't a calendar server (a website, a dashboard, a wrong port…).
+const noServerHint = "No calendar server answered at this address. C8 Calendar needs a calendar server to sync with: " +
+	"C8 Calendar Server (free, install it on any computer) or Nextcloud with its Calendar app (or iCloud / another CalDAV server). " +
+	"Check the address and port — C8 Calendar Server uses port 5232. Setup: github.com/viv1810x/c8-calendar"
+
 func friendly(err error) string {
 	var de *davError
 	switch {
 	case errors.Is(err, errUnauthorized):
 		return "The username or password was rejected. Nextcloud with two-step login needs an app password (Settings → Security), and iCloud needs an app-specific password from account.apple.com."
+	case errors.As(err, &de) && (de.Code == 400 || de.Code == 404 || de.Code == 405 || de.Code == 501):
+		return noServerHint
 	case errors.As(err, &de):
 		return "The server answered " + http.StatusText(de.Code) + ". Check the address."
+	case strings.Contains(err.Error(), "no CalDAV calendars"):
+		return noServerHint
 	default:
 		var ne net.Error
 		if errors.As(err, &ne) {
-			return "Can't reach the server. Check the address and your connection."
+			return "Nothing answered at that address. Make sure your calendar server (C8 Calendar Server or Nextcloud) is running there, and check the address and port (C8 Calendar Server uses 5232)."
 		}
 		return err.Error()
 	}
