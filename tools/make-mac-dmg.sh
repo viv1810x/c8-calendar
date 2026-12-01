@@ -17,9 +17,13 @@ command -v xcodegen >/dev/null && ./gen.sh
 SIGN_ARGS=(CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=)
 [ -n "${MAC_SIGN_IDENTITY:-}" ] && SIGN_ARGS=(CODE_SIGN_IDENTITY="$MAC_SIGN_IDENTITY" CODE_SIGN_STYLE=Manual OTHER_CODE_SIGN_FLAGS=--timestamp)
 
+# The GitHub build updates itself from these releases (C8_UPDATE_REPO, e.g. yourname/c8-calendar) and is not
+# sandboxed so it can replace itself; the App Store build is made in Xcode with neither.
+ENTITLEMENTS=C8Calendar/C8Calendar-mac-direct.entitlements
 xcodebuild -project C8Calendar.xcodeproj -scheme C8Calendar -configuration Release \
   -destination 'generic/platform=macOS,variant=Mac Catalyst' -derivedDataPath "$BUILD" \
-  MARKETING_VERSION="$VERSION" "${SIGN_ARGS[@]}" build | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+  MARKETING_VERSION="$VERSION" C8_UPDATE_REPO="${C8_UPDATE_REPO:-}" CODE_SIGN_ENTITLEMENTS="$ENTITLEMENTS" \
+  "${SIGN_ARGS[@]}" build | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
 
 APP="$BUILD/Build/Products/Release-maccatalyst/C8Calendar.app"
 [ -d "$APP" ] || { echo "Mac build failed"; exit 1; }
@@ -27,10 +31,15 @@ APP="$BUILD/Build/Products/Release-maccatalyst/C8Calendar.app"
 STAGE=$(mktemp -d)
 cp -R "$APP" "$STAGE/C8 Calendar.app"
 if [ -n "${MAC_SIGN_IDENTITY:-}" ]; then
-  codesign --force --deep --options runtime --timestamp --entitlements C8Calendar/C8Calendar-mac.entitlements -s "$MAC_SIGN_IDENTITY" "$STAGE/C8 Calendar.app"
+  codesign --force --deep --options runtime --timestamp --entitlements "$ENTITLEMENTS" -s "$MAC_SIGN_IDENTITY" "$STAGE/C8 Calendar.app"
 else
-  codesign --force --deep -s - --entitlements C8Calendar/C8Calendar-mac.entitlements "$STAGE/C8 Calendar.app"
+  codesign --force --deep -s - --entitlements "$ENTITLEMENTS" "$STAGE/C8 Calendar.app"
 fi
+# The zip is what the built-in updater downloads.
+ZIP="$OUT/C8-Calendar-$VERSION-mac.zip"
+rm -f "$ZIP"
+/usr/bin/ditto -c -k --keepParent "$STAGE/C8 Calendar.app" "$ZIP"
+echo "built $ZIP"
 ln -s /Applications "$STAGE/Applications"
 DMG="$OUT/C8-Calendar-$VERSION-mac.dmg"
 rm -f "$DMG"

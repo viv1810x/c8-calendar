@@ -10,7 +10,8 @@ VERSION="${VERSION:-1.0.0}"
 rm -rf web && cp -R ../Server/web web
 mkdir -p dist
 OS=$(go env GOOS); ARCH=$(go env GOARCH)
-EXT=""; LDFLAGS="-s -w -X main.version=$VERSION"
+# UPDATE_REPO (e.g. yourname/c8-calendar) turns on the built-in updater.
+EXT=""; LDFLAGS="-s -w -X main.version=$VERSION -X main.updateRepo=${UPDATE_REPO:-}"
 if [ "$OS" = windows ]; then EXT=".exe"; LDFLAGS="$LDFLAGS -H windowsgui"; fi
 if [ "$OS" = linux ] && ! pkg-config --exists webkit2gtk-4.0 2>/dev/null && pkg-config --exists webkit2gtk-4.1; then
   ALIAS=$(mktemp -d)

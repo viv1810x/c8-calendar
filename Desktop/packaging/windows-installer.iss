@@ -35,3 +35,5 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 
 [Run]
 Filename: "{app}\C8 Calendar.exe"; Description: "Open C8 Calendar"; Flags: nowait postinstall skipifsilent
+; After an automatic update (silent install) start the new version again.
+Filename: "{app}\C8 Calendar.exe"; Flags: nowait; Check: WizardSilent

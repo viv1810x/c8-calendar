@@ -30,6 +30,9 @@ struct C8CalendarApp: App {
                         if settings.syncMinutes > 0 { await store.syncAll() }
                     }
                 }
+                #if targetEnvironment(macCatalyst)
+                .modifier(MacUpdatePrompt())
+                #endif
                 .onChange(of: settings.accentHex) { _, _ in store.bump() }
                 .onChange(of: settings.use24Hour) { _, _ in store.bump() }
         }

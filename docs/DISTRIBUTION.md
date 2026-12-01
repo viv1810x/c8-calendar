@@ -25,6 +25,22 @@ starts with everything already there.
 
 Build locally instead: `tools/make-mac-dmg.sh 1.0.0` (Mac) · `Desktop/build.sh` then `Desktop/packaging/make-deb.sh 1.0.0` (Linux).
 
+## Updates
+| Copy | How it updates |
+|---|---|
+| iPhone / iPad / Watch / Mac App Store | the App Store (Apple doesn't allow apps to update themselves there) |
+| Mac from GitHub (DMG) | built-in: checks daily, “Update Now” downloads `…-mac.zip`, verifies it, replaces the app, reopens |
+| Windows installer | built-in: downloads the new `…-windows-setup.exe`, runs it silently, the new version opens |
+| Windows portable | built-in: swaps `C8 Calendar.exe` in place and restarts |
+| Linux `.deb` | built-in: downloads the new `.deb`, asks for your password (pkexec), installs, restarts |
+| Linux `.tar.gz` | built-in: swaps the `c8-calendar` program in place and restarts |
+| C8 Calendar Server | run the one-line installer again, or `docker pull` + restart |
+
+The apps look for GitHub Releases tagged `apps-vX.Y.Z` in `PUBLIC_REPO` (the workflow builds that address in), pick
+the newest one (server releases in the same repo are ignored), and refuse any download whose SHA-256 doesn't match
+the release's `SHA256SUMS`. People can turn automatic checks off in Settings, use “Check for updates”, or skip a version.
+To ship an update: bump nothing by hand, just tag `apps-v1.0.1` and push.
+
 ## First launch without paid signing
 - **Mac DMG** (ad-hoc signed): right-click the app → Open once (macOS 15+: System Settings → Privacy & Security →
   Open Anyway). With an Apple Developer account, add the `MAC_*`/`NOTARY_*` secrets and the workflow signs and

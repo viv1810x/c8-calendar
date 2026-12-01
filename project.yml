@@ -10,6 +10,7 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: 96XN8ADQ33
     CODE_SIGN_STYLE: Automatic
+    C8_UPDATE_REPO: ""
 targets:
   C8Calendar:
     type: application
@@ -26,6 +27,8 @@ targets:
       properties:
         ITSAppUsesNonExemptEncryption: false
         NSBonjourServices: [_c8calendar._tcp]
+        # Set only for the GitHub (DMG) Mac build; empty for the App Store, which updates the app itself.
+        C8UpdateRepo: $(C8_UPDATE_REPO)
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
     settings:

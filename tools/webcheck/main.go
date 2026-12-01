@@ -21,9 +21,17 @@ import (
 func main() {
 	listen := flag.String("listen", "127.0.0.1:5299", "")
 	server := flag.String("server", "http://127.0.0.1:5235", "")
+	fakeGH := flag.String("fakegithub", "", "serve a fake GitHub releases API from this folder instead (updater tests)")
+	tag := flag.String("tag", "apps-v1.0.1", "release tag for -fakegithub")
 	flag.Parse()
+	if *fakeGH != "" {
+		serveFakeGitHub(*listen, *fakeGH, *tag)
+		return
+	}
 	target, _ := url.Parse(*server)
 	proxy := httputil.NewSingleHostReverseProxy(target)
+	base := proxy.Director
+	proxy.Director = func(r *http.Request) { base(r); r.Host = target.Host } // the desktop app only accepts its own Host
 	http.HandleFunc("/__login", func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
 		next := q.Get("next")

@@ -33,6 +33,7 @@
 		9419609D240EE38FA9A090ED /* C8CalendarWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 335D842682BE857223C66EDB /* C8CalendarWatch.app */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		94382FF5CDB0C9F93DB25A9E /* AgendaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EC814EFEF02F6052FF565AA /* AgendaView.swift */; };
 		9623E4394207CF3A6340B251 /* CustomizeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEE442B4DBE09CD68A7E1A64 /* CustomizeViews.swift */; };
+		A460B15BFD4291A1FFFEDF2E /* MacUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8268FD4DBE54289A3E2C9CD8 /* MacUpdater.swift */; };
 		A9D300B570EAB3B01261C390 /* ICSTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73FFE5E76457C376663FD860 /* ICSTests.swift */; };
 		ADACBCB03228710D63270923 /* WatchModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ED575C00F050D32C07F7095 /* WatchModel.swift */; };
 		C05CC9E8E65274D1A3312FA1 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6922DAB495D529A0CCFB8B6 /* AppSettings.swift */; };
@@ -104,6 +105,7 @@
 		765899AE75668D8A5F6DB615 /* WatchAddView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchAddView.swift; sourceTree = "<group>"; };
 		777A729C0BFD237BD6BAD050 /* DeviceCalendars.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCalendars.swift; sourceTree = "<group>"; };
 		792A9F99B0BA67FF201A6643 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		8268FD4DBE54289A3E2C9CD8 /* MacUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacUpdater.swift; sourceTree = "<group>"; };
 		8B7DDFABE3BFA78A4892FB50 /* ColorHex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorHex.swift; sourceTree = "<group>"; };
 		8E723BD35352BF798CF61D45 /* C8CalendarApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = C8CalendarApp.swift; sourceTree = "<group>"; };
 		8F960525DDFDED46864BD331 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -177,6 +179,7 @@
 				31C18BC3E6565B9039ED7F2E /* EventData.swift */,
 				589442D734A712E5A085CD45 /* ICS.swift */,
 				6C03B7E2245AC63CA9870799 /* Keychain.swift */,
+				8268FD4DBE54289A3E2C9CD8 /* MacUpdater.swift */,
 				F1264F14FA0110E1DFB7AAE4 /* RRule.swift */,
 				CB21B5D699289B622DE0EDF6 /* ServerBrowser.swift */,
 				F5A20D5AD8E3AEC7D0FD9E95 /* SyncEngine.swift */,
@@ -394,6 +397,7 @@
 				0E7C49A39627C833B681E860 /* EventEditorView.swift in Sources */,
 				12D425B633FCCFDE2F2D4266 /* ICS.swift in Sources */,
 				643EA7265F7818B7D2B06A91 /* Keychain.swift in Sources */,
+				A460B15BFD4291A1FFFEDF2E /* MacUpdater.swift in Sources */,
 				CCE21D2B51FBCD1C8300C5AF /* Models.swift in Sources */,
 				F9C422A5646C242F1680AD63 /* MonthView.swift in Sources */,
 				47E2CD0BC3E1F51339B29189 /* RRule.swift in Sources */,
@@ -488,6 +492,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				C8_UPDATE_REPO = "";
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -610,6 +615,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				C8_UPDATE_REPO = "";
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";

@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 )
 
 // The calendar screens are the same ones C8 Calendar Server serves (copied from Server/web at build time by build.sh),
@@ -32,6 +33,7 @@ type bridge struct {
 	addr    string
 	cfgPath string
 
+	up      *updater
 	mu      sync.Mutex
 	cfg     desktopConfig
 	calURLs map[string]string // calendar id -> remote URL
@@ -56,7 +58,7 @@ func newBridge() *bridge {
 		dir = filepath.Join(base, "C8 Calendar")
 	}
 	os.MkdirAll(dir, 0o700)
-	br := &bridge{token: hex.EncodeToString(b), cfgPath: filepath.Join(dir, "desktop.json"), calURLs: map[string]string{}}
+	br := &bridge{token: hex.EncodeToString(b), cfgPath: filepath.Join(dir, "desktop.json"), calURLs: map[string]string{}, up: newUpdater()}
 	if data, err := os.ReadFile(br.cfgPath); err == nil {
 		json.Unmarshal(data, &br.cfg)
 	}
@@ -70,7 +72,15 @@ func (b *bridge) saveConfig() {
 
 // listen starts the local service on a random loopback port.
 func (b *bridge) listen(port string) (net.Listener, error) {
-	ln, err := net.Listen("tcp", "127.0.0.1:"+port)
+	// Right after an update the previous copy may still hold a fixed port for a moment, so retry briefly.
+	var ln net.Listener
+	var err error
+	for i := 0; i < 25; i++ {
+		if ln, err = net.Listen("tcp", "127.0.0.1:"+port); err == nil || port == "0" {
+			break
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -91,6 +101,28 @@ func (b *bridge) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Header.Get("X-C8-Token") != b.token {
 		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
+	// Updates don't need a calendar account.
+	switch {
+	case p == "/__desktop/update" && r.Method == http.MethodGet:
+		jsonOut(w, 200, b.up.status(r.URL.Query().Get("force") == "1"))
+		return
+	case p == "/__desktop/update/install" && r.Method == http.MethodPost:
+		restart, err := b.up.install()
+		if err != nil {
+			jsonOut(w, 500, map[string]string{"error": err.Error()})
+			return
+		}
+		jsonOut(w, 200, map[string]bool{"ok": true, "restart": restart})
+		go func() {
+			if restart {
+				b.up.restart()
+			}
+			// The Windows installer replaces the app itself; step out of its way.
+			time.Sleep(time.Second)
+			os.Exit(0)
+		}()
 		return
 	}
 	user, pass, ok := r.BasicAuth()
@@ -130,7 +162,7 @@ func (b *bridge) serveScreens(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		b.mu.Lock()
-		boot, _ := json.Marshal(map[string]any{"token": b.token, "server": b.cfg.Server, "user": b.cfg.User, "platform": platformName(), "version": version})
+		boot, _ := json.Marshal(map[string]any{"token": b.token, "server": b.cfg.Server, "user": b.cfg.User, "platform": platformName(), "version": version, "updates": b.up.repo != ""})
 		b.mu.Unlock()
 		inject := `<script>window.__C8_DESKTOP=` + string(boot) + `;</script>`
 		html := strings.Replace(string(page), "<script src=\"ics.js\">", inject+"<script src=\"ics.js\">", 1)

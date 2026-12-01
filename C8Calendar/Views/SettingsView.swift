@@ -41,9 +41,17 @@ struct SettingsView: View {
                     NavigationLink { NewEventSettingsView() } label: { Label("New Events", systemImage: "plus.square") }
                 }
 
+                #if targetEnvironment(macCatalyst)
+                if MacUpdater.shared.isEnabled {
+                    MacUpdateSettings()
+                } else {
+                    Section { LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0") }
+                }
+                #else
                 Section {
                     LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")
                 }
+                #endif
             }
             .navigationTitle("Settings")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
