@@ -141,6 +141,10 @@ struct AddAccountView: View {
         }
     }
 
+    /// Pasted logins often carry a stray space or line break; servers would reject them.
+    private var cleanUser: String { username.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var cleanPassword: String { password.trimmingCharacters(in: .whitespacesAndNewlines) }
+
     /// The address that worked when connecting (may differ from what was typed, e.g. http instead of https).
     @State private var workingURL: String?
 
@@ -152,7 +156,7 @@ struct AddAccountView: View {
         guard !candidates.isEmpty, candidates.allSatisfy({ URL(string: $0)?.host != nil }) else { error = CalDAVError.badURL.localizedDescription; return }
         busy = true
         Task {
-            let client = CalDAVClient(username: username, password: password, allowSelfSigned: allowSelfSigned)
+            let client = CalDAVClient(username: cleanUser, password: cleanPassword, allowSelfSigned: allowSelfSigned)
             var lastError: Error = CalDAVError.notCalDAV
             for candidate in candidates {
                 do {
@@ -165,6 +169,17 @@ struct AddAccountView: View {
                     lastError = error
                 }
             }
+            if case CalDAVError.unauthorized = lastError {
+                // Explain for the kind of server they picked, not every kind at once.
+                switch kind {
+                case .c8server: self.error = "Your C8 Calendar Server didn't accept that username or password. Both are case-sensitive; if you pasted them, check for extra spaces."
+                case .nextcloud: self.error = "Nextcloud didn't accept that login. If your account uses two-step login, create an app password in Nextcloud → Settings → Security and use that."
+                case .icloud: self.error = "iCloud didn't accept that login. Use your Apple ID email and an app-specific password from account.apple.com (not your normal password)."
+                default: self.error = "The server didn't accept that username or password."
+                }
+                busy = false
+                return
+            }
             let msg = lastError is URLError
                 ? "Nothing answered at that address. Make sure your calendar server (C8 Calendar Server or Nextcloud) is running there, and check the address and port (C8 Calendar Server uses 5232)."
                 : ((lastError as? LocalizedError)?.errorDescription ?? lastError.localizedDescription)
@@ -175,9 +190,9 @@ struct AddAccountView: View {
 
     private func save() {
         let acc = Account(name: name.isEmpty ? defaultName : name, kind: kind, serverURL: normalizedURL,
-                          username: username, allowSelfSigned: allowSelfSigned)
+                          username: cleanUser, allowSelfSigned: allowSelfSigned)
         store.context.insert(acc)
-        Keychain.set(password, for: acc.id)
+        Keychain.set(cleanPassword, for: acc.id)
         store.save()
         Task { await store.sync(acc) }
         dismiss()
